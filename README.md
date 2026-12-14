@@ -18,7 +18,14 @@
 
 ## التنزيل والبناء
 
-- البناء الآلي: تبويب **Actions** في هذا المستودع، أو قسم **Releases** (وسم `nightly`).
+أحدث ISO (2.0 جيجابايت، لا يحتاج تسجيل دخول):
+
+https://github.com/AshrafSharif953/nexora-os/releases/download/nightly/nexora-os-0.1.0-amd64.iso
+
+بصمة الملف موجودة في `SHA256SUMS` بجواره في نفس القسم. اكتبه على فلاشة 4 جيجا
+واقلع منها (التفاصيل في `docs/INSTALL.md`).
+
+- البناء الآلي: تبويب **Actions**، أو قسم **Releases** (وسم `nightly`).
 - البناء على جهازك: `docs/BUILD.md`.
 
 ## الحالة الحقيقية للمشروع
@@ -62,6 +69,7 @@ An **Arabic-first** Linux distribution built on **Debian 13 (trixie)** with its 
 
 - What it is: a configured XFCE desktop on a real Debian base, Arabic locale and keyboard by default, NEXORA branding (name, logo, wallpaper, boot splash, login screen, GTK theme), packaged as a hybrid ISO.
 - What it is not: a desktop environment written from scratch, or a production-ready distribution.
+- Download: https://github.com/AshrafSharif953/nexora-os/releases/download/nightly/nexora-os-0.1.0-amd64.iso (2.0 GB, no login needed; verify it against `SHA256SUMS` next to it).
 - Status: `docs/STATUS.md` is the source of truth for what works, what is partial and what has not started.
 - Build: `.github/workflows/build-iso.yml` (CI) or `docs/BUILD.md` (local).
 
