@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfdesktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="image-path" type="string" value="/usr/share/backgrounds/nexora/nexora-wallpaper.png"/>
+        <property name="image-style" type="int" value="5"/>
+        <property name="image-show-in-menus" type="bool" value="false"/>
+      </property>
+      <property name="workspace0" type="empty">
+        <property name="color-style" type="int" value="0"/>
+        <property name="image-style" type="int" value="5"/>
+        <property name="rgba1" type="array">
+          <value type="double" value="0.043137"/>
+          <value type="double" value="0.058824"/>
+          <value type="double" value="0.078431"/>
+          <value type="double" value="1.000000"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>

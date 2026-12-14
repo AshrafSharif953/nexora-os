@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA Welcome
+Name[ar]=مرحبًا بك في نكسورا
+Comment=System information and getting started with NEXORA OS
+Comment[ar]=معلومات النظام وبداية العمل على نكسورا
+Exec=/usr/local/bin/nexora-welcome
+Icon=/usr/share/pixmaps/nexora/nexora-logo.svg
+Terminal=false
+Categories=System;Settings;
+Keywords=nexora;about;system;welcome;
+StartupNotify=true

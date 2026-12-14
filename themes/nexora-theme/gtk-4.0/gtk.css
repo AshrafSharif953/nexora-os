@@ -1,0 +1,24 @@
+/* NEXORA OS - GTK 4 theme. Same palette as the GTK 3 sheet. */
+
+@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");
+
+@define-color nexora_bg        #0b0f14;
+@define-color nexora_bg_alt    #101c24;
+@define-color nexora_line      #1b2b35;
+@define-color nexora_accent    #2de1c2;
+@define-color nexora_accent_2  #1e88a8;
+@define-color nexora_text      #e6f1f1;
+
+@define-color window_bg_color @nexora_bg;
+@define-color window_fg_color @nexora_text;
+@define-color view_bg_color @nexora_bg_alt;
+@define-color view_fg_color @nexora_text;
+@define-color headerbar_bg_color @nexora_bg_alt;
+@define-color headerbar_fg_color @nexora_text;
+@define-color accent_bg_color @nexora_accent_2;
+@define-color accent_color @nexora_accent;
+
+window, .background { background-color: @nexora_bg; color: @nexora_text; }
+headerbar { background-color: @nexora_bg_alt; border-bottom: 1px solid @nexora_line; }
+button { background-color: #16232c; border: 1px solid @nexora_line; color: @nexora_text; }
+button:hover { border-color: @nexora_accent_2; }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>NEXORA OS</title>
+  <defs>
+    <linearGradient id="nexora" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2de1c2"/>
+      <stop offset="1" stop-color="#1e88a8"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 8 L232 68 L232 188 L128 248 L24 188 L24 68 Z"
+        fill="#0b0f14" stroke="url(#nexora)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M92 178 L92 78 L164 178 L164 78"
+        fill="none" stroke="url(#nexora)" stroke-width="16"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

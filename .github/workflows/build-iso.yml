@@ -1,0 +1,83 @@
+name: Build ISO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      installer:
+        description: "Debian installer mode (live = ISO also carries the Debian installer)"
+        type: choice
+        options: [live, none]
+        default: live
+
+concurrency:
+  group: build-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  NEXORA_VERSION: "0.1.0"
+  NEXORA_CODENAME: "nawah"
+
+jobs:
+  build:
+    name: Build nexora-os ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: Build ISO in a Debian trixie container
+        env:
+          NEXORA_INSTALLER: ${{ inputs.installer || 'live' }}
+        run: |
+          docker run --rm --privileged \
+            -v "$PWD":/build \
+            -w /build \
+            -e NEXORA_VERSION -e NEXORA_CODENAME -e NEXORA_INSTALLER \
+            debian:trixie \
+            bash -c '
+              set -euo pipefail
+              export DEBIAN_FRONTEND=noninteractive
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                live-build debootstrap apt-utils \
+                syslinux-common isolinux syslinux-efi grub-pc-bin grub-efi-amd64-bin \
+                mtools dosfstools squashfs-tools xz-utils bzip2 \
+                ca-certificates file
+              bash scripts/ci-build.sh
+            '
+
+      - name: Show result
+        run: |
+          ls -l dist/
+          cat dist/SHA256SUMS
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-os-${{ env.NEXORA_VERSION }}-amd64
+          path: |
+            dist/*.iso
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish rolling nightly release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view nightly >/dev/null 2>&1 || \
+            gh release create nightly --prerelease \
+              --title "NEXORA OS nightly" \
+              --notes "Automatic build from the main branch. Download the ISO below; verify it with SHA256SUMS."
+          gh release upload nightly dist/*.iso dist/SHA256SUMS --clobber

@@ -1,0 +1,9 @@
+# NEXORA OS - Arabic-first language layer.
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-hosny-amiri
+fonts-kacst
+hunspell-ar
+firefox-esr-l10n-ar
+libreoffice-l10n-ar
+task-arabic-desktop

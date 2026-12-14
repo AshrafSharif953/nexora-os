@@ -1,0 +1,21 @@
+# NEXORA OS boot splash.
+# Plain Plymouth script theme: dark navy background, centred NEXORA mark.
+# If anything here fails Plymouth falls back to text, it does not block boot.
+
+Window.SetBackgroundTopColor(0.043, 0.058, 0.078);
+Window.SetBackgroundBottomColor(0.016, 0.027, 0.035);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+logo = Image("logo.png");
+if (logo)
+{
+    target_w = screen_w * 0.18;
+    target_h = logo.GetHeight() * (target_w / logo.GetWidth());
+    scaled = logo.Scale(target_w, target_h);
+    mark = Sprite(scaled);
+    mark.SetX(screen_w / 2 - scaled.GetWidth() / 2);
+    mark.SetY(screen_h / 2 - scaled.GetHeight() / 2);
+    mark.SetZ(10);
+}

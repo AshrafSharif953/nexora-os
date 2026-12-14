@@ -1,0 +1,19 @@
+# NEXORA OS - base system inside the live chroot.
+# Kept deliberately small: everything here is a Debian 13 (trixie) package name
+# verified against the archive at milestone 1 time.
+apt-utils
+ca-certificates
+console-setup
+curl
+file
+git
+htop
+keyboard-configuration
+less
+locales
+nano
+sudo
+tzdata
+vim-tiny
+xdg-user-dirs
+xdg-utils

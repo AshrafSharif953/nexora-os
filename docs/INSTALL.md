@@ -1,0 +1,64 @@
+<div dir="rtl">
+
+# تجربة نكسورا وتثبيتها
+
+## 1. نزّل الملف
+
+من تبويب **Releases** في المستودع (وسم `nightly`) أو من تبويب **Actions** كـ artifact.
+تأكد من البصمة:
+
+```bash
+sha256sum nexora-os-0.1.0-amd64.iso
+```
+
+قارنها بمحتوى ملف `SHA256SUMS`.
+
+## 2. اكتبها على فلاشة (4 جيجا أو أكثر)
+
+- لينكس: `sudo dd if=nexora-os-0.1.0-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+- ويندوز: Rufus أو balenaEtcher، وضع ISO.
+- **تنبيه:** الأمر `dd` يمسح الفلاشة بالكامل. تأكد من اسم القرص.
+
+## 3. أقلع
+
+اختر الفلاشة من قائمة الإقلاع (F12 أو F2 حسب الجهاز). القائمة تعرض
+«NEXORA OS (live)». النسخة تعمل من الفلاشة بدون أي تغيير على القرص الصلب.
+
+مستخدم النظام الحيّ: `nexora` (بدون كلمة مرور، كما هو معتاد في نسخ Debian الحيّة).
+
+## 4. جرّب العربي
+
+- اللغة الافتراضية عربية.
+- للتبديل بين العربي والإنجليزي على لوحة المفاتيح: **Alt+Shift**.
+
+## 5. ثبّت على القرص (اختياري)
+
+من قائمة التطبيقات: **تثبيت نكسورا على الجهاز**. يفتح مثبّت دبيان الرسمي.
+اقرأ كل خطوة قبل الضغط على «التالي»، خصوصًا خطوة تقسيم القرص.
+
+**تحذير:** المثبّت في هذه النسخة هو مثبّت دبيان كما هو، بواجهة إنجليزية/عربية
+لكنه ليس بهوية نكسورا، ولا يوفّر تشفيرًا للقرص بشكل افتراضي. النسخة 0.1.0
+تجريبية: لا تثبّتها على جهازك الأساسي بدون نسخة احتياطية.
+
+</div>
+
+---
+
+# Installing NEXORA OS (English)
+
+1. **Download** the ISO from Releases (`nightly`) or the Actions artifact, and
+   compare its SHA-256 with `SHA256SUMS`.
+2. **Write it to a USB stick** (4 GB+): `dd if=... of=/dev/sdX bs=4M oflag=sync`
+   on Linux, Rufus or balenaEtcher on Windows. `dd` erases the stick.
+3. **Boot** it from the firmware boot menu. The entry reads "NEXORA OS (live)".
+   The live user is `nexora`, no password.
+4. **Try it**: Arabic is the default locale; `Alt+Shift` switches the keyboard
+   between Egyptian Arabic and US.
+5. **Install** (optional): "Install NEXORA OS" in the application menu starts the
+   stock Debian installer. It is not NEXORA-branded, and it does not enable disk
+   encryption by default. 0.1.0 is a developer preview: do not install it over a
+   machine you cannot rebuild.
+
+If the ISO does not boot, that is the most valuable bug report this project can
+get: open an issue with the machine model, the firmware mode (UEFI or legacy) and
+where it stopped.

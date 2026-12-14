@@ -1,0 +1,71 @@
+/* NEXORA OS - GTK 3 theme.
+ * Built on GTK's bundled Adwaita dark sheet, then overridden with the NEXORA
+ * palette. Nothing here is a mockup: it is the sheet the desktop actually loads
+ * when Net/ThemeName=Nexora-Dark. */
+
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+@define-color nexora_bg        #0b0f14;
+@define-color nexora_bg_alt    #101c24;
+@define-color nexora_line      #1b2b35;
+@define-color nexora_accent    #2de1c2;
+@define-color nexora_accent_2  #1e88a8;
+@define-color nexora_text      #e6f1f1;
+@define-color nexora_text_dim  #8fa3a8;
+
+@define-color theme_bg_color @nexora_bg;
+@define-color theme_fg_color @nexora_text;
+@define-color theme_base_color @nexora_bg_alt;
+@define-color theme_text_color @nexora_text;
+@define-color theme_selected_bg_color @nexora_accent_2;
+@define-color theme_selected_fg_color #ffffff;
+@define-color insensitive_bg_color #0e151b;
+@define-color insensitive_fg_color @nexora_text_dim;
+
+window, .background {
+  background-color: @nexora_bg;
+  color: @nexora_text;
+}
+
+headerbar, .titlebar {
+  background-image: linear-gradient(to bottom, @nexora_bg_alt, @nexora_bg);
+  border-bottom: 1px solid @nexora_line;
+  color: @nexora_text;
+  box-shadow: none;
+}
+
+button {
+  background-image: none;
+  background-color: #16232c;
+  border: 1px solid @nexora_line;
+  color: @nexora_text;
+  text-shadow: none;
+  box-shadow: none;
+}
+button:hover  { background-color: #1c2d38; border-color: @nexora_accent_2; }
+button:active { background-color: @nexora_accent_2; color: #04121a; }
+button:checked { background-color: @nexora_accent_2; color: #04121a; }
+button.suggested-action { background-color: @nexora_accent_2; color: #04121a; border-color: @nexora_accent; }
+
+entry, spinbutton, textview, .view, treeview.view {
+  background-color: @nexora_bg_alt;
+  color: @nexora_text;
+  border: 1px solid @nexora_line;
+  border-radius: 4px;
+}
+entry:focus, textview:focus { border-color: @nexora_accent; }
+
+menu, .menu, popover, .popover {
+  background-color: @nexora_bg_alt;
+  color: @nexora_text;
+  border: 1px solid @nexora_line;
+}
+menuitem:hover { background-color: @nexora_accent_2; color: #04121a; }
+
+notebook > header tab:checked { border-bottom-color: @nexora_accent; }
+progressbar progress { background-color: @nexora_accent_2; }
+scale highlight { background-color: @nexora_accent_2; }
+selection, *:selected { background-color: @nexora_accent_2; color: #ffffff; }
+
+scrollbar slider { background-color: #24323b; border-radius: 6px; }
+scrollbar slider:hover { background-color: @nexora_accent_2; }

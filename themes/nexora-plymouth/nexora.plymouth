@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=NEXORA
+Description=NEXORA OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/nexora
+ScriptFile=/usr/share/plymouth/themes/nexora/nexora.script

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA Security Check
+Name[ar]=فحص أمان نكسورا
+Comment=Read-only security report for this system
+Comment[ar]=تقرير أمان للقراءة فقط عن حالة النظام
+Exec=xfce4-terminal -e "nexora-security-check"
+Icon=security-high
+Terminal=false
+Categories=System;Security;
+Keywords=security;firewall;apparmor;

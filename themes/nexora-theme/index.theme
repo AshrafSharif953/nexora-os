@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Nexora-Dark
+Name[ar]=نكسورا داكن
+Comment=NEXORA OS dark theme, built on Adwaita dark with the NEXORA teal accent
+Comment[ar]=ثيم نكسورا الداكن، مبني على Adwaita الداكن مع لون نكسورا
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Nexora-Dark
+MetacityTheme=Nexora-Dark
+IconTheme=Papirus-Dark
+CursorTheme=Adwaita
+ButtonLayout=:minimize,maximize,close

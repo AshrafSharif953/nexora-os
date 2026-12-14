@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""nexora-security-check - read-only security posture report for NEXORA OS.
+
+Every result is read from the running system. Nothing is written, nothing is
+changed, no network access. Exit code 1 if any check reports FAIL.
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+OK = "OK  "
+WARN = "WARN"
+FAIL = "FAIL"
+
+L = {
+    "ar": {
+        "title": "فحص أمان نكسورا",
+        "sub": "تقرير للقراءة فقط عن حالة النظام الأمنية",
+        "firewall": "الجدار الناري",
+        "apparmor": "AppArmor",
+        "secureboot": "الإقلاع الآمن (Secure Boot)",
+        "encryption": "تشفير القرص",
+        "sudo": "مستخدمو sudo",
+        "sysctl": "إعدادات النواة (sysctl)",
+        "failed": "خدمات فاشلة",
+        "updates": "تحديثات معلّقة",
+        "summary": "الخلاصة",
+        "note": "هذه النسخة تقرأ الحالة فقط ولا تصلح شيئًا. الإصلاح التلقائي في مرحلة لاحقة.",
+    },
+    "en": {
+        "title": "NEXORA security check",
+        "sub": "Read-only report on the security posture of this system",
+        "firewall": "Firewall",
+        "apparmor": "AppArmor",
+        "secureboot": "Secure Boot",
+        "encryption": "Disk encryption",
+        "sudo": "sudo users",
+        "sysctl": "Kernel settings (sysctl)",
+        "failed": "Failed units",
+        "updates": "Pending updates",
+        "summary": "Summary",
+        "note": "This version reports only; it fixes nothing. Automated remediation comes later.",
+    },
+}
+
+
+def lang():
+    return "ar" if (os.environ.get("LANG") or "").startswith("ar") else "en"
+
+
+def run(cmd):
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        return out.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
+def check_firewall():
+    rules = run(["nft", "list", "ruleset"])
+    if rules and "table" in rules:
+        return OK, "%d nft rule lines" % len(rules.splitlines())
+    if shutil.which("nft") is None:
+        return WARN, "nft not installed"
+    return WARN, "no nft rules loaded"
+
+
+def check_apparmor():
+    if read("/sys/module/apparmor/parameters/enabled").startswith("Y"):
+        profiles = run(["aa-status", "--profiles"]) or ""
+        return OK, "kernel enabled, %d profiles" % len(profiles.splitlines())
+    return WARN, "kernel module not enabled"
+
+
+def check_secureboot():
+    if not os.path.isdir("/sys/firmware/efi"):
+        return WARN, "legacy BIOS boot"
+    out = run(["mokutil", "--sb-state"])
+    if out:
+        return (OK if "enabled" in out else WARN), out
+    efivars = "/sys/firmware/efi/efivars"
+    if os.path.isdir(efivars):
+        for name in os.listdir(efivars):
+            if name.startswith("SecureBoot-"):
+                data = read(os.path.join(efivars, name))
+                return (OK if data[-1:] == "\x01" else WARN), "efivar present"
+    return WARN, "state unknown"
+
+
+def check_encryption():
+    out = run(["lsblk", "-o", "NAME,FSTYPE", "-n"])
+    if "crypto_LUKS" in out:
+        return OK, "LUKS volume present"
+    return WARN, "no LUKS volume (a live session runs from the ISO)"
+
+
+def check_sudo():
+    for line in read("/etc/group").splitlines():
+        if line.startswith("sudo:"):
+            members = line.split(":")[-1]
+            return OK, members or "none"
+    return WARN, "no sudo group"
+
+
+def check_sysctl():
+    wanted = {
+        "kernel.dmesg_restrict": "1",
+        "kernel.kptr_restrict": "2",
+        "kernel.yama.ptrace_scope": "1",
+        "net.ipv4.tcp_syncookies": "1",
+    }
+    bad = []
+    for key, want in wanted.items():
+        if read("/proc/sys/" + key.replace(".", "/")) != want:
+            bad.append(key)
+    if bad:
+        return WARN, "not applied: " + ", ".join(bad)
+    return OK, "%d settings applied" % len(wanted)
+
+
+def check_failed_units():
+    if shutil.which("systemctl") is None:
+        return WARN, "systemd not running"
+    out = run(["systemctl", "--failed", "--no-legend", "--plain"])
+    if not out:
+        return OK, "none"
+    return FAIL, "%d failed units" % len(out.splitlines())
+
+
+def check_updates():
+    if shutil.which("apt-get") is None:
+        return WARN, "apt not available"
+    out = run(["apt-get", "-s", "-o", "Debug::NoLocking=1", "upgrade"])
+    pending = [line for line in out.splitlines() if line.startswith("Inst ")]
+    if pending:
+        return WARN, "%d packages can be upgraded" % len(pending)
+    return OK, "up to date against the current package lists"
+
+
+def main():
+    s = L[lang()]
+    results = [
+        (s["firewall"], check_firewall()),
+        (s["apparmor"], check_apparmor()),
+        (s["secureboot"], check_secureboot()),
+        (s["encryption"], check_encryption()),
+        (s["sudo"], check_sudo()),
+        (s["sysctl"], check_sysctl()),
+        (s["failed"], check_failed_units()),
+        (s["updates"], check_updates()),
+    ]
+    print()
+    print("  " + s["title"])
+    print("  " + s["sub"])
+    print("  " + "-" * 62)
+    for name, (status, detail) in results:
+        print("  [%s] %-30s %s" % (status, name, detail))
+    print("  " + "-" * 62)
+    fails = sum(1 for _, (st, _) in results if st == FAIL)
+    warns = sum(1 for _, (st, _) in results if st == WARN)
+    print("  %s: %d FAIL, %d WARN, %d OK" % (s["summary"], fails, warns, len(results) - fails - warns))
+    print("  " + s["note"])
+    print()
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

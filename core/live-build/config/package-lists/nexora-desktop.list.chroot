@@ -1,0 +1,20 @@
+# NEXORA OS - desktop environment.
+# XFCE 4.20 from Debian trixie. NEXORA does not ship its own desktop
+# environment; it configures and brands this one. See docs/adr/0002.
+task-xfce-desktop
+lightdm
+lightdm-gtk-greeter
+xfce4-whiskermenu-plugin
+xfce4-terminal
+xfce4-pulseaudio-plugin
+thunar
+mousepad
+ristretto
+evince
+file-roller
+galculator
+papirus-icon-theme
+network-manager-gnome
+gnome-keyring
+plymouth
+plymouth-themes

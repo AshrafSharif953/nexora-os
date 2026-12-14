@@ -1,0 +1,95 @@
+#!/bin/sh
+# NEXORA OS - in-chroot branding and Arabic-first configuration.
+# Runs inside the chroot at the end of the chroot stage.
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+
+echo "NEXORA: configuring locale, keyboard, timezone"
+
+# --- Arabic-first locale -------------------------------------------------
+mkdir -p /etc
+cat > /etc/locale.gen <<'LOCALE'
+ar_EG.UTF-8 UTF-8
+en_US.UTF-8 UTF-8
+LOCALE
+if command -v locale-gen >/dev/null 2>&1; then
+    locale-gen >/dev/null
+fi
+cat > /etc/default/locale <<'LOCALECFG'
+LANG=ar_EG.UTF-8
+LANGUAGE=ar
+LC_MESSAGES=ar_EG.UTF-8
+LC_TIME=ar_EG.UTF-8
+LC_NUMERIC=ar_EG.UTF-8
+LC_MONETARY=ar_EG.UTF-8
+LC_PAPER=ar_EG.UTF-8
+LC_NAME=ar_EG.UTF-8
+LC_ADDRESS=ar_EG.UTF-8
+LC_TELEPHONE=ar_EG.UTF-8
+LC_MEASUREMENT=ar_EG.UTF-8
+LC_IDENTIFICATION=ar_EG.UTF-8
+LOCALECFG
+
+# --- keyboard: Egyptian Arabic first, US second (Alt+Shift toggles) ------
+cat > /etc/default/keyboard <<'KBD'
+XKBMODEL="pc105"
+XKBLAYOUT="eg,us"
+XKBVARIANT=""
+XKBOPTIONS="grp:alt_shift_toggle"
+BACKSPACE="guess"
+KBD
+
+# --- timezone ------------------------------------------------------------
+if [ -e /usr/share/zoneinfo/Africa/Cairo ]; then
+    ln -sf /usr/share/zoneinfo/Africa/Cairo /etc/localtime
+    echo "Africa/Cairo" > /etc/timezone
+fi
+
+# --- hostname ------------------------------------------------------------
+echo "nexora" > /etc/hostname
+cat > /etc/hosts <<'HOSTS'
+127.0.0.1	localhost nexora
+127.0.1.1	nexora
+::1		localhost ip6-localhost ip6-loopback
+fe00::0		ip6-localnet
+ff00::0		ip6-mcastprefix
+ff02::1		ip6-allnodes
+ff02::2		ip6-allrouters
+HOSTS
+
+# Debian keeps its own release files; the NEXORA identity is os-release plus
+# nexora-release, written by scripts/stage-branding.sh so the version comes
+# from the build instead of being hardcoded here.
+
+# --- apt user agent ------------------------------------------------------
+mkdir -p /etc/apt/apt.conf.d
+cat > /etc/apt/apt.conf.d/99nexora <<'APT'
+Acquire::http::User-Agent "NEXORA-OS/apt";
+APT
+
+# --- boot splash ---------------------------------------------------------
+mkdir -p /etc/plymouth
+cat > /etc/plymouth/plymouthd.conf <<'PLY'
+[Daemon]
+Theme=nexora
+ShowDelay=0
+DeviceTimeout=8
+PLY
+
+# --- default browser -----------------------------------------------------
+if [ -x /usr/bin/firefox-esr ]; then
+    update-alternatives --set x-www-browser /usr/bin/firefox-esr >/dev/null 2>&1 || true
+fi
+
+# --- permissions for the live user's skel -------------------------------
+chmod 0755 /usr/local/bin/nexora-welcome /usr/local/bin/nexora-security-check 2>/dev/null || true
+if [ -d /etc/skel/Desktop ]; then
+    chmod 0755 /etc/skel/Desktop
+    find /etc/skel/Desktop -maxdepth 1 -name '*.desktop' -exec chmod 0755 {} + 2>/dev/null || true
+fi
+find /etc/skel -type d -exec chmod 0755 {} + 2>/dev/null || true
+chown -R root:root /etc/skel /usr/share/backgrounds/nexora /usr/share/pixmaps/nexora /usr/share/nexora 2>/dev/null || true
+
+apt-get clean
+
+echo "NEXORA: branding hook done"

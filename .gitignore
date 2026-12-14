@@ -1,0 +1,17 @@
+# live-build output
+/build/
+/dist/
+*.iso
+*.iso.zsync
+*.squashfs
+*.packages
+# generated staging (written by scripts/stage-branding.sh inside build/)
+/build/config/includes.chroot/etc/os-release
+/build/config/includes.chroot/etc/nexora-release
+# editors / OS
+*~
+.DS_Store
+
+# python bytecode
+__pycache__/
+*.pyc

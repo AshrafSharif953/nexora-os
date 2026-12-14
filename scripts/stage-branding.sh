@@ -1,0 +1,89 @@
+#!/bin/bash
+# Copy NEXORA branding, applications and theme from their source directories
+# into the live-build chroot includes tree of a build directory.
+#
+#   usage: scripts/stage-branding.sh <build-dir>
+#
+# Sources of truth:
+#   themes/            -> /usr/share/themes, /usr/share/backgrounds, /usr/share/pixmaps, plymouth
+#   system-manager/    -> /usr/local/bin + /usr/share/applications
+#   cybersecurity/     -> /usr/local/bin
+set -euo pipefail
+
+BUILD="${1:-build}"
+SRC="$(cd "$(dirname "$0")/.." && pwd)"
+INC="$SRC/$BUILD/config/includes.chroot"
+VER="${NEXORA_VERSION:-0.1.0}"
+CODENAME="${NEXORA_CODENAME:-nawah}"
+INSTALLER="${NEXORA_INSTALLER:-live}"
+
+[ -d "$SRC/$BUILD/config" ] || { echo "stage-branding: $BUILD/config not found (run build-iso.sh)"; exit 1; }
+
+mkdir -p \
+    "$INC/etc" \
+    "$INC/usr/local/bin" \
+    "$INC/usr/share/applications" \
+    "$INC/usr/share/themes/Nexora-Dark" \
+    "$INC/usr/share/backgrounds/nexora" \
+    "$INC/usr/share/pixmaps/nexora" \
+    "$INC/usr/share/plymouth/themes/nexora" \
+    "$INC/usr/share/nexora"
+
+# ---- os-release (version is substituted here so the hook needs no environment) ----
+cat > "$INC/etc/os-release" <<OSR
+NAME="NEXORA OS"
+PRETTY_NAME="NEXORA OS ${VER} (${CODENAME})"
+ID=nexora
+ID_LIKE=debian
+VERSION_ID="${VER}"
+VERSION="${VER} (${CODENAME})"
+VERSION_CODENAME=${CODENAME}
+DEBIAN_CODENAME=trixie
+HOME_URL="https://github.com/AshrafSharif953/nexora-os"
+DOCUMENTATION_URL="https://github.com/AshrafSharif953/nexora-os/blob/main/docs"
+SUPPORT_URL="https://github.com/AshrafSharif953/nexora-os/issues"
+BUG_REPORT_URL="https://github.com/AshrafSharif953/nexora-os/issues"
+ANSI_COLOR="0;36"
+LOGO=nexora-logo
+OSR
+cat > "$INC/etc/nexora-release" <<NR
+NEXORA_VERSION=${VER}
+NEXORA_CODENAME=${CODENAME}
+NEXORA_BASE=Debian 13 (trixie)
+NEXORA_ARCH=amd64
+NR
+
+# ---- theme ----
+cp -a "$SRC/themes/nexora-theme/." "$INC/usr/share/themes/Nexora-Dark/"
+
+# ---- wallpaper + logo ----
+cp -a "$SRC/themes/nexora-wallpaper/nexora-wallpaper-2560x1440.png" "$INC/usr/share/backgrounds/nexora/nexora-wallpaper.png"
+cp -a "$SRC/themes/nexora-logo/nexora-logo.svg" "$INC/usr/share/pixmaps/nexora/nexora-logo.svg"
+if [ -f "$SRC/themes/nexora-logo/nexora-logo.png" ]; then
+    cp -a "$SRC/themes/nexora-logo/nexora-logo.png" "$INC/usr/share/pixmaps/nexora/nexora-logo.png"
+fi
+cp -a "$SRC/themes/nexora-wallpaper/nexora-wallpaper-2560x1440.png" "$INC/usr/share/nexora/nexora-wallpaper.png"
+
+# ---- plymouth boot splash ----
+cp -a "$SRC/themes/nexora-plymouth/nexora.plymouth" "$INC/usr/share/plymouth/themes/nexora/nexora.plymouth"
+cp -a "$SRC/themes/nexora-plymouth/nexora.script"   "$INC/usr/share/plymouth/themes/nexora/nexora.script"
+if [ -f "$SRC/themes/nexora-logo/nexora-logo.png" ]; then
+    cp -a "$SRC/themes/nexora-logo/nexora-logo.png" "$INC/usr/share/plymouth/themes/nexora/logo.png"
+fi
+
+# ---- applications ----
+install -m 0755 "$SRC/system-manager/nexora-welcome/nexora-welcome.py" "$INC/usr/local/bin/nexora-welcome"
+install -m 0644 "$SRC/system-manager/nexora-welcome/nexora-welcome.desktop" "$INC/usr/share/applications/nexora-welcome.desktop"
+install -m 0755 "$SRC/cybersecurity/nexora-security-check/nexora-security-check" "$INC/usr/local/bin/nexora-security-check"
+install -m 0644 "$SRC/cybersecurity/nexora-security-check/nexora-security-check.desktop" "$INC/usr/share/applications/nexora-security-check.desktop"
+
+# ---- installer package list (only when the ISO carries the Debian installer) ----
+if [ "$INSTALLER" = "live" ]; then
+    printf '%s\n' "live-installer-launcher" > "$BUILD/config/package-lists/nexora-installer.list.chroot"
+    install -m 0644 "$SRC/installer/nexora-install.desktop" "$INC/usr/share/applications/nexora-install.desktop"
+else
+    rm -f "$BUILD/config/package-lists/nexora-installer.list.chroot"
+    rm -f "$INC/usr/share/applications/nexora-install.desktop"
+fi
+
+echo "stage-branding: staged NEXORA ${VER} (${CODENAME}), installer=${INSTALLER}"

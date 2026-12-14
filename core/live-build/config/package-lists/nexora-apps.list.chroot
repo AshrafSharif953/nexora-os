@@ -1,0 +1,7 @@
+# NEXORA OS - applications installed by default.
+firefox-esr
+libreoffice-writer
+libreoffice-calc
+libreoffice-gtk3
+python3-gi
+gir1.2-gtk-3.0
