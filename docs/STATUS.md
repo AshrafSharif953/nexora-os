@@ -11,9 +11,10 @@
 | ISO هجين من Debian 13 (trixie) يُبنى على GitHub Actions | التشغيل 3 (0.1.0) نجح؛ 0.2.0 في السجل أدناه |
 | عربي أولًا: `ar_EG.UTF-8`، لوحة مفاتيح `eg,us`، القاهرة | `verify-iso.sh` يفحص المحتوى داخل الـsquashfs |
 | الهوية: شعار، خلفية، ثيم GTK، شاشة دخول، شاشة إقلاع | `verify-iso.sh` يفحص وجود الملفات |
-| **مساعد نكسورا** (جديد في 0.2.0) | عميل المزوّد مُختبر مقابل Ollama وهمي ومزوّد OpenAI وهمي: 11 فحصًا |
-| **مدير نظام نكسورا** (جديد في 0.2.0) | جمع البيانات مُختبر على جهاز البناء + 14 فحصًا لرفض المساعد المُميّز للأوامر غير المسموحة |
-| تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0، والبناء يفشل الآن إن بقيت التسمية دبيان |
+| **مساعد نكسورا** (جديد في 0.2.0) | عميل المزوّد + التاريخ + إدارة السياق مُختبرة مقابل Ollama وهمي ومزوّد OpenAI وهمي: 23 فحصًا |
+| **مدير نظام نكسورا** (جديد في 0.2.0) | جمع البيانات على جهاز البناء + سياسة الصلاحيات + رفض المساعد المُميّز للأوامر غير المسموحة: 25 فحصًا |
+| تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0، والبناء يفشل الآن إن بقيت التسمية دبيان، والخطاف نفسه مُختبر: 9 فحوص |
+| سجل الاختبارات كاملًا | `docs/TESTING.md`: 68 فحصًا، صفر فشل |
 
 ## جزئي
 
@@ -37,7 +38,7 @@
 
 | # | العيب | الخطورة | الحالة في 0.2.0 |
 | --- | --- | --- | --- |
-| 1 | قائمة الإقلاع تقول «Live system (amd64)» لا «NEXORA OS». السبب: الخطاف كان في `config/binary_local-hooks/` وlive-build 3 لا يقرأ هذا المسار (السجل يُظهر `lb binary_hooks` بلا أي خطاف نُفِّذ) | عالية | **أُصلح**: نُقل إلى `config/hooks/binary/`، والبناء يفشل الآن إن لم تتغيّر التسمية |
+| 1 | قائمة الإقلاع تقول «Live system (amd64)» لا «NEXORA OS». السبب: الخطاف كان في `config/binary_local-hooks/` وlive-build 3 لا يقرأ هذا المسار (السجل يُظهر `lb binary_hooks` بلا أي خطاف نُفِّذ) | عالية | **أُصلح**: نُقل إلى `config/hooks/live/9000-nexora-boot-branding.binary` (هذا هو المسار الذي يقرأه live-build فعلًا، والسجل أظهر أن المحاولتين السابقتين لم تُنفَّذا)، والبناء يفشل الآن إن لم تتغيّر التسمية |
 | 2 | `.disk/info` يقول «Debian GNU/Linux 0.1.0 "Trixie"» (اسم وحدة التخزين نفسها `NEXORA_OS`، لكن هذا الملف يظهر في أدوات قراءة الأقراص) | منخفضة | مسجّل، لم يُصلح |
 | 3 | لا أحد أقلع الـISO، ولا اختبار إقلاع في CI | عالية | مسجّل، خارج نطاق هذه الجولة |
 | 4 | زخرفة النوافذ (xfwm4) ثيمها «Default» لأن لا ملفات ثيم xfwm4 في المستودع | متوسطة | مسجّل، لم يُصلح |
@@ -80,9 +81,10 @@ Last updated: 2026-12-14. This file is the single source of truth.
 | A hybrid ISO from Debian 13 (trixie), built by GitHub Actions | Run 3 (0.1.0) succeeded; 0.2.0 in the build log below |
 | Arabic first: `ar_EG.UTF-8`, `eg,us` keyboard, Cairo | `verify-iso.sh` reads the contents of the squashfs |
 | Identity: logo, wallpaper, GTK theme, login screen, boot splash | `verify-iso.sh` asserts the files are inside the image |
-| **NEXORA Assistant** (new in 0.2.0) | Provider client tested against a fake Ollama and a fake OpenAI-compatible server: 11 checks |
-| **NEXORA System Manager** (new in 0.2.0) | Data collection tested on the build host, plus 14 checks that the privileged helper refuses everything it must refuse |
-| Boot menu labelled "NEXORA OS" | Fixed in 0.2.0; the build now fails if the menu is still Debian's |
+| **NEXORA Assistant** (new in 0.2.0) | Provider client, history and context trimming tested against a fake Ollama and a fake OpenAI-compatible server: 23 checks |
+| **NEXORA System Manager** (new in 0.2.0) | Data collection on the build host, the privilege policy, and 25 checks that the privileged helper refuses everything it must refuse |
+| Boot menu labelled "NEXORA OS" | Fixed in 0.2.0; the build fails if the menu is still Debian's, and the hook itself has 9 checks |
+| A full test log | `docs/TESTING.md`: 68 checks, 0 failures |
 
 ## Partial
 
@@ -106,7 +108,7 @@ matches), read its contents (`isolinux/live.cfg`, `boot/grub/grub.cfg`, `.disk/i
 
 | # | Defect | Severity | State in 0.2.0 |
 | --- | --- | --- | --- |
-| 1 | The boot menu said "Live system (amd64)", not "NEXORA OS". Cause: the hook lived in `config/binary_local-hooks/`, which live-build 3 does not scan (the log shows `lb binary_hooks` running with no hook executed) | high | **Fixed**: moved to `config/hooks/binary/`; the build now fails if the label does not change |
+| 1 | The boot menu said "Live system (amd64)", not "NEXORA OS". Cause: the hook lived in `config/binary_local-hooks/`, which live-build 3 does not scan (the log shows `lb binary_hooks` running with no hook executed) | high | **Fixed**: moved to `config/hooks/live/9000-nexora-boot-branding.binary`, which is the path live-build actually executes (the log proved both earlier locations were never run); the build now fails if the label does not change |
 | 2 | `.disk/info` says "Debian GNU/Linux 0.1.0 \"Trixie\"" (the volume label itself is `NEXORA_OS`) | low | Recorded, not fixed |
 | 3 | Nobody has booted the ISO, and CI does not boot it | high | Recorded, out of scope this round |
 | 4 | Window decorations are the xfwm4 "Default" theme: no xfwm4 theme assets ship | medium | Recorded, not fixed |

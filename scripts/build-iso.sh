@@ -45,7 +45,7 @@ fi
 
 if ! grep -q "NEXORA OS" build/binary/isolinux/live.cfg 2>/dev/null; then
     echo "BUILD FAILED: the boot menu is not branded (isolinux/live.cfg has no NEXORA label)."
-    echo "Check core/live-build/config/hooks/binary/9000-nexora-boot-branding.hook.binary."
+    echo "Check core/live-build/config/hooks/live/9000-nexora-boot-branding.binary."
     exit 1
 fi
 

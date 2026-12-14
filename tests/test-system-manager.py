@@ -7,6 +7,7 @@ the GUI and does not perform privileged actions.
 
     python3 tests/test-system-manager.py
 """
+import importlib.util
 import os
 import subprocess
 import sys
@@ -31,6 +32,13 @@ def run(cmd, env=None):
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180,
                           env=env, shell=isinstance(cmd, str))
     return proc.returncode, proc.stdout, proc.stderr
+
+
+def load_module():
+    spec = importlib.util.spec_from_file_location("nexora_system", APP)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def main():
@@ -74,6 +82,21 @@ def main():
     for case in cases_bad:
         rc, out, err = run([HELPER] + case)
         check("helper refuses %s" % " ".join(case[1:]) or "empty", rc != 0, "exit %s" % rc)
+
+    # privilege policy: every privileged action needs an explicit yes, and the
+    # command is always an argv list, never a shell string
+    mod = load_module()
+    for args in (["update-lists"], ["upgrade"], ["service", "start", "cups.service"],
+                 ["service", "stop", "cups.service"], ["service", "restart", "cups.service"]):
+        check("confirmation required for %s" % " ".join(args), mod.requires_confirmation(args))
+    argv = mod.helper_argv(["service", "restart", "cups.service"])
+    check("helper argv is a list starting with pkexec",
+          isinstance(argv, list) and argv[0] == "pkexec", str(argv))
+    check("helper argv carries the helper path", argv[1] == mod.HELPER, str(argv))
+    check("helper argv passes arguments separately, not through a shell",
+          argv[2:] == ["service", "restart", "cups.service"], str(argv))
+    check("helper argv contains no shell metacharacters",
+          not any(any(ch in part for ch in ";|&$`><") for part in argv), str(argv))
 
     # helper: refuses to act without root
     rc, out, err = run([HELPER, "update-lists"])

@@ -155,6 +155,41 @@ def main():
     mode = stat.S_IMODE(os.stat(os.path.join(home, ".config", "nexora", "assistant.json")).st_mode)
     check("config file is 0600", mode == 0o600, oct(mode))
 
+    # 9. conversation history: save, list, load, delete
+    mod.save_chat("20260101-000001", [{"role": "system", "content": "sys"},
+                                      {"role": "user", "content": "أول سؤال"}])
+    mod.save_chat("20260101-000002", [{"role": "system", "content": "sys"},
+                                      {"role": "user", "content": "سؤال أحدث"}])
+    chats = mod.list_chats()
+    check("history lists saved conversations", len(chats) == 2, str(chats))
+    check("history is newest first", chats and chats[0][0] == "20260101-000002", str(chats))
+    check("history title comes from the first user message",
+          chats and chats[0][1] == "سؤال أحدث", str(chats))
+    loaded = mod.load_chat("20260101-000001")
+    check("history loads the messages back", loaded and loaded[1]["content"] == "أول سؤال",
+          str(loaded))
+    mode = stat.S_IMODE(os.stat(mod.chat_path("20260101-000001")).st_mode)
+    check("chat file is 0600", mode == 0o600, oct(mode))
+    check("history deletes a conversation", mod.delete_chat("20260101-000001") is True)
+    check("deleted conversation is gone", len(mod.list_chats()) == 1, str(mod.list_chats()))
+
+    # 10. context trimming
+    long_messages = [{"role": "system", "content": "sys"}]
+    for index in range(10):
+        long_messages.append({"role": "user", "content": "x" * 100 + str(index)})
+    trimmed, dropped = mod.trim_context(long_messages, 500)
+    check("trimming drops older messages", dropped > 0, str(dropped))
+    check("trimming keeps the system prompt", trimmed[0]["role"] == "system", str(trimmed[0]))
+    check("trimming keeps the newest message", trimmed[-1]["content"].endswith("9"),
+          str(trimmed[-1]))
+    check("trimming respects the budget",
+          sum(len(m["content"]) for m in trimmed) <= 500 + 3,
+          str(sum(len(m["content"]) for m in trimmed)))
+    huge = [{"role": "system", "content": "s"}, {"role": "user", "content": "y" * 5000}]
+    trimmed, dropped = mod.trim_context(huge, 200)
+    check("trimming always keeps the last message even if it is over budget",
+          len(trimmed) == 2 and trimmed[-1]["content"].startswith("y"), str(len(trimmed)))
+
     server.shutdown()
     if failures:
         print("test-assistant-client: FAILED (%d)" % len(failures))

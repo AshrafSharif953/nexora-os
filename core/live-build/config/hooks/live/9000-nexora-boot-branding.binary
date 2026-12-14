@@ -1,19 +1,22 @@
 #!/bin/sh
 # NEXORA OS - rename the boot menu entries from the live-build defaults.
 #
-# Runs in the binary stage, on the build host, after the binary tree exists and
-# before the ISO is assembled. In 0.1.0 this hook sat in config/binary_local-hooks/
-# and live-build never executed it, so the ISO shipped Debian menu labels. It now
-# lives where live-build 3.x looks, it finds the tree whether it is called from the
-# build root or from inside binary/, and it fails the build if it changed nothing.
+# live-build runs binary hooks as config/hooks/{normal,live}/*.binary with the
+# working directory set to binary/ (see scripts/build/binary_hooks). Two earlier
+# attempts were never executed at all: config/binary_local-hooks/*.binary and
+# config/hooks/binary/*.hook.binary are not paths live-build looks at, which is how
+# 0.1.0 shipped an ISO whose menu still said "Live system (amd64)".
+#
+# This hook finds the tree from either working directory and fails the build when it
+# changed nothing, so a silent no-op cannot ship again.
 set -eu
 
-if [ -d binary/isolinux ]; then
-    ROOT=binary
-elif [ -d isolinux ]; then
+if [ -d isolinux ]; then
     ROOT=.
+elif [ -d binary/isolinux ]; then
+    ROOT=binary
 else
-    echo "NEXORA boot branding: no isolinux directory found, refusing to pass silently" >&2
+    echo "NEXORA boot branding: no isolinux directory in $(pwd), refusing to pass silently" >&2
     exit 1
 fi
 
@@ -32,7 +35,7 @@ for f in "$ROOT"/isolinux/isolinux.cfg \
         -e 's/menu label \^Install/menu label ^Install NEXORA OS/g' \
         -e 's/menu title Boot menu/menu title NEXORA OS/g' \
         -e 's/^menuentry "Live system/menuentry "NEXORA OS live/g' \
-        -e 's/^[[:space:]]*menuentry "Live system/	menuentry "NEXORA OS live/g' \
+        -e 's/^[[:space:]]*menuentry "Live system/[TAB]menuentry "NEXORA OS live/g' \
         -e 's/^menu title .*/menu title NEXORA OS 0.2/g' \
         "$f"
     if [ "$before" != "$(cat "$f")" ]; then

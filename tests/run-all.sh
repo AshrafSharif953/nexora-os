@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 rc=0
-for t in tests/check-repo.sh tests/test-config.sh tests/test-apps.sh; do
+for t in tests/check-repo.sh tests/test-config.sh tests/test-apps.sh tests/test-boot-branding.sh; do
     echo "== $t"
     if ! bash "$t"; then
         rc=1

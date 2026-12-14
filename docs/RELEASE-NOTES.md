@@ -10,9 +10,13 @@ shipped still labelled "Live system".
 - **NEXORA Assistant** (`ai/nexora-assistant/`): a GTK3 desktop assistant with an
   Arabic interface. It talks to Ollama on `localhost:11434` when Ollama is running,
   or to any OpenAI-compatible endpoint the user configures with their own key. It
-  streams replies token by token, keeps the conversation in memory, and when no
-  provider is reachable it says so in the window instead of failing quietly. No
-  model and no key ship inside the ISO. The key goes to the system keyring when
+  streams replies token by token, and when no provider is reachable it says so in
+  the window instead of failing quietly. Complete application, not a chat box:
+  provider selection (automatic / Ollama only / cloud only), a settings dialog,
+  saved conversation history in a sidebar you can reopen and delete, a context
+  budget the user sets (older messages are dropped and the window says how many),
+  and error handling that puts the failed message back in the input box instead of
+  losing it. No model and no key ship inside the ISO. The key goes to the system keyring when
   `secret-tool` exists, otherwise to a 0600 file the settings dialog warns about.
 - **NEXORA System Manager** (`system-manager/nexora-system/`): four tabs. System
   information read from the running machine, the installed package list with
@@ -20,9 +24,12 @@ shipped still labelled "Live system".
   "refresh package lists" and "install updates". The actions run as root through
   one small helper (`/usr/local/libexec/nexora-system-helper`) started by `pkexec`;
   the helper validates every argument and refuses anything outside its whitelist.
+  The application always runs as the normal user, and all five privileged actions
+  ask for confirmation in the window first, every time.
 - **Boot menu branding fixed**: the 0.1.0 hook sat in a directory live-build 3 does
   not scan, so the ISO said "Live system (amd64)". It now lives in
-  `config/hooks/binary/`, and the build fails if the label is still Debian's.
+  `config/hooks/live/9000-nexora-boot-branding.binary` (the path live-build actually
+  executes), and the build fails if the label is still Debian's.
 
 ### Verified this round
 
@@ -36,6 +43,8 @@ shipped still labelled "Live system".
   `tests/test-system-manager.py`.
 - The ISO contents, as before, by `scripts/verify-iso.sh`, extended to the two new
   applications and the helper.
+- `bash tests/run-all.sh`: 68 checks, 0 failures. The full log, including the cases
+  that must be refused, is in `docs/TESTING.md`.
 
 ### Not verified
 

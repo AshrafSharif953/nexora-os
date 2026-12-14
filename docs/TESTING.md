@@ -1,0 +1,120 @@
+# Testing
+
+Everything below was actually run on 2026-12-14 in the NEXORA build environment
+(Debian 13 toolchain for the ISO, the development host for the Python and shell
+tests). Nothing in this file is a plan; results are what the commands printed.
+
+```bash
+bash tests/run-all.sh
+```
+
+Last run: **68 checks, 0 failures, exit 0.**
+
+| test | what it proves | result |
+| --- | --- | --- |
+| `tests/check-repo.sh` | the repository still has the structure the project promises, every script parses, every hook is executable, package lists are named `*.list.chroot` | OK |
+| `tests/test-config.sh` | every XFCE/lightdm XML file parses, every `.desktop` has `Type`/`Name`/`Exec`, every branding asset the configs reference exists | OK |
+| `tests/test-apps.sh` | both original applications compile, and `nexora-security-check` produces a real report on the host (exit 0 or 1, never a traceback) | OK |
+| `tests/test-boot-branding.sh` | the binary-stage hook rewrites the real menu files live-build generates, fails when it changes nothing, works from either working directory, and errors when there is no tree | OK, 9 checks |
+| `tests/test-assistant-client.py` | the assistant's provider client and its history/context layer, against a fake Ollama and a fake OpenAI-compatible server | OK, 23 checks |
+| `tests/test-system-manager.py` | the system manager's data collection on the real host, its privilege policy, and the privileged helper's argument validation | OK, 25 checks |
+
+## What each test actually does
+
+### `test-boot-branding.sh` (9 checks)
+
+Builds a throwaway tree with the exact file shapes live-build writes
+(`isolinux/live.cfg` with `menu label ^Live system (amd64)`, `isolinux/menu.cfg`
+with `menu title Boot menu`, `boot/grub/grub.cfg` with `menuentry "Live system
+(amd64)"`), then runs the hook the way live-build does (working directory
+`binary/`, hook called from the parent) and asserts the labels changed. It also
+asserts a second run fails instead of passing silently, that the hook works from
+the build root, and that a missing tree is an error.
+
+This test exists because the hook silently did nothing in 0.1.0 and the ISO
+shipped Debian menu labels. A silent no-op is now a failing test and a failing
+build.
+
+### `test-assistant-client.py` (23 checks)
+
+Starts a real HTTP server in-process that behaves like Ollama (`/api/tags`,
+`/api/chat` with NDJSON streaming) and like an OpenAI-compatible endpoint
+(`/v1/chat/completions` with SSE), then drives the application's own functions:
+
+- model discovery returns the installed model;
+- chat streams token by token and assembles the full reply;
+- asking for a model that does not exist raises `ProviderError` with a message
+  that names the model, not a traceback;
+- a cloud request without a key raises `ProviderError` instead of sending;
+- `probe()` with nothing running returns `none` **and a reason**;
+- `probe()` with the fake Ollama running returns `ollama`;
+- the config file is written 0600;
+- history: save, list (newest first, titled from the first user message), load,
+  delete, and chat files are 0600;
+- context trimming: drops older messages, keeps the system prompt, keeps the newest
+  message, respects the budget, and still keeps the last message when it alone is
+  over budget.
+
+### `test-system-manager.py` (25 checks)
+
+- `nexora-system.py --self-test` prints the five data sections (system, packages,
+  services, updates, privileges) with real values from the host, including a
+  package count above 10 and a distro name;
+- the privilege policy: `requires_confirmation()` is true for `update-lists`,
+  `upgrade`, `service start`, `service stop` and `service restart`;
+- `helper_argv()` returns a list starting with `pkexec`, carrying the helper path
+  and the arguments separately, with no shell metacharacters;
+- the helper accepts the four valid command shapes and refuses ten invalid ones:
+  no arguments, extra arguments, an unknown command, a missing unit, an unknown
+  action, `cups.service; rm -rf /`, `$(id).service`, `cups` (no suffix),
+  `../../etc/passwd`, and `upgrade --force`;
+- the helper refuses to act as a non-root user (exit 3).
+
+## Build-time verification (CI)
+
+`scripts/verify-iso.sh` runs inside every build, after the ISO is produced. It
+opens `filesystem.squashfs` from the image and asserts:
+
+- `etc/os-release` says `ID=nexora` and `NAME="NEXORA OS"`; `etc/debian_version`
+  exists (the Debian base is really there);
+- `ar_EG.UTF-8` is generated and set as the default locale; the keyboard layout is
+  `eg`; the timezone is Africa/Cairo;
+- the lightdm greeter points at the NEXORA wallpaper and the plymouth theme is
+  `nexora`;
+- the `Nexora-Dark` GTK theme, the wallpaper, the logo and the plymouth theme file
+  exist;
+- `nexora-welcome`, `nexora-security-check`, `nexora-assistant`, `nexora-system`
+  and `/usr/local/libexec/nexora-system-helper` are inside the image;
+- `firefox-esr` and `xfce4-session` are installed;
+- the ISO is at least 300 MB and warns if it reaches the 2 GiB release limit.
+
+`scripts/build-iso.sh` additionally refuses to produce an ISO when:
+
+- the boot menu still has no `NEXORA OS` label in `isolinux/live.cfg` (the check
+  that caught the second wrong hook path);
+- installer mode is `live` but `build/binary/install` is missing;
+- the ISO reaches 2 GiB, which GitHub would reject as a release asset.
+
+## What is not tested, and why
+
+| not tested | why | consequence |
+| --- | --- | --- |
+| Booting the ISO | no VM or hardware in the build environment, and CI does not run one yet | the first boot is unverified; `docs/STATUS.md` says so |
+| Any GTK window | there is no display and no test harness for the interfaces | the data, client and policy layers are tested; the widgets are not |
+| `pkexec` end to end | needs a polkit session with a user | the helper's logic and the app's policy are tested; the privileged round trip is not |
+| The plymouth splash on a screen | needs a real boot | the theme files are in the image, unverified visually |
+| The panel layout in a session | needs a real login | the xfconf files are in the image, unverified visually |
+
+## Errors found in this round, and how
+
+1. **The 0.2.0 build failed at the boot-menu guard.** The hook had been moved to
+   `config/hooks/binary/*.hook.binary`, which live-build also does not scan. Reading
+   `scripts/build/binary_hooks` from the live-build source showed the real rule:
+   `config/hooks/{normal,live}/*.binary`, executed with the working directory set to
+   `binary/`. The hook was moved there, rewritten for that working directory, and
+   covered by `test-boot-branding.sh`. The guard did its job: the build failed
+   instead of shipping a second unbranded ISO.
+2. **The 0.1.0 defect itself** was found by downloading the published ISO and
+   reading `isolinux/live.cfg` and `boot/grub/grub.cfg` out of it, not by reading
+   the repository. That is why `docs/STATUS.md` now records how each claim was
+   checked.

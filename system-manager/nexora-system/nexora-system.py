@@ -51,6 +51,8 @@ S = {
         "do_upgrade": "تثبيت التحديثات",
         "confirm_upgrade": "سيتم تثبيت %d تحديث. متابعة؟",
         "confirm_stop": "إيقاف الخدمة %s؟",
+        "confirm_service": "تنفيذ «%s» على الخدمة %s؟ سيُطلب منك تأكيد صلاحيات المدير بعد ذلك.",
+        "confirm_update_lists": "تحديث قوائم الحزم من الشبكة؟ سيُطلب منك تأكيد صلاحيات المدير بعد ذلك.",
         "no_polkit": "pkexec غير مثبّت، لا يمكن تنفيذ إجراءات تحتاج صلاحيات.",
         "no_systemd": "systemd غير متاح في هذه الجلسة.",
         "running": "جارٍ التنفيذ…",
@@ -86,6 +88,8 @@ S = {
         "do_upgrade": "Install updates",
         "confirm_upgrade": "This installs %d updates. Continue?",
         "confirm_stop": "Stop the service %s?",
+        "confirm_service": "Run '%s' on the service %s? You will be asked for admin rights next.",
+        "confirm_update_lists": "Refresh the package lists from the network? You will be asked for admin rights next.",
         "no_polkit": "pkexec is not installed, privileged actions are unavailable.",
         "no_systemd": "systemd is not available in this session.",
         "running": "Running…",
@@ -226,6 +230,29 @@ def upgradable():
 
 def have_polkit():
     return shutil.which("pkexec") is not None and os.path.exists(HELPER)
+
+
+PRIVILEGED_ACTIONS = ("update-lists", "upgrade", "start", "stop", "restart")
+
+
+def helper_argv(args):
+    """The exact argv used for a privileged action: a list, never a shell string."""
+    return ["pkexec", HELPER] + list(args)
+
+
+def requires_confirmation(args):
+    """Every privileged action needs an explicit yes from the user, every time.
+
+    Nothing sensitive runs on a single click: the application asks, then pkexec
+    asks again with its own polkit prompt.
+    """
+    if not args:
+        return True
+    if args[0] in ("update-lists", "upgrade"):
+        return True
+    if args[0] == "service" and len(args) > 1:
+        return args[1] in PRIVILEGED_ACTIONS
+    return True
 
 
 # --------------------------------------------------------------------------
@@ -420,7 +447,21 @@ class SystemWindow:
         buf.insert(buf.get_end_iter(), text)
         return False
 
-    def _run_helper(self, args, title):
+    def ask(self, text):
+        """Ask the user, in the moment, before anything privileged happens."""
+        dialog = self.Gtk.MessageDialog(
+            transient_for=self.win, modal=True,
+            message_type=self.Gtk.MessageType.QUESTION,
+            buttons=self.Gtk.ButtonsType.OK_CANCEL,
+            text=text)
+        response = dialog.run()
+        dialog.destroy()
+        return response == self.Gtk.ResponseType.OK
+
+    def _run_helper(self, args, title, confirmed=False):
+        if requires_confirmation(args) and not confirmed:
+            # A programming error, not a user-facing one: refuse loudly.
+            raise RuntimeError("privileged action without explicit confirmation: %r" % (args,))
         if not have_polkit():
             self.append_log("\n[%s]\n" % self.s["no_polkit"])
             return
@@ -429,7 +470,7 @@ class SystemWindow:
 
         def worker():
             try:
-                proc = subprocess.run(["pkexec", HELPER] + args,
+                proc = subprocess.run(helper_argv(args),
                                       capture_output=True, text=True, timeout=1800)
                 output = (proc.stdout or "") + (proc.stderr or "")
                 status = self.s["done_ok"] if proc.returncode == 0 else \
@@ -443,22 +484,17 @@ class SystemWindow:
         threading.Thread(target=worker, daemon=True).start()
 
     def on_update_lists(self, _btn):
-        self._run_helper(["update-lists"], self.s["update_lists"])
+        if not self.ask(self.s["confirm_update_lists"]):
+            return
+        self._run_helper(["update-lists"], self.s["update_lists"], confirmed=True)
 
     def on_upgrade(self, _btn):
         count = len(self.upgrades or [])
         if count == 0:
             self.append_log("\n%s\n" % self.s["updates_none"])
             return
-        dialog = self.Gtk.MessageDialog(
-            transient_for=self.win, modal=True,
-            message_type=self.Gtk.MessageType.QUESTION,
-            buttons=self.Gtk.ButtonsType.OK_CANCEL,
-            text=self.s["confirm_upgrade"] % count)
-        response = dialog.run()
-        dialog.destroy()
-        if response == self.Gtk.ResponseType.OK:
-            self._run_helper(["upgrade"], self.s["do_upgrade"])
+        if self.ask(self.s["confirm_upgrade"] % count):
+            self._run_helper(["upgrade"], self.s["do_upgrade"], confirmed=True)
 
     def on_service_action(self, _btn, action):
         model, tree_iter = self.svc_view.get_selection().get_selected()
@@ -468,16 +504,12 @@ class SystemWindow:
         if not unit.endswith(".service"):
             return
         if action == "stop":
-            dialog = self.Gtk.MessageDialog(
-                transient_for=self.win, modal=True,
-                message_type=self.Gtk.MessageType.QUESTION,
-                buttons=self.Gtk.ButtonsType.OK_CANCEL,
-                text=self.s["confirm_stop"] % unit)
-            response = dialog.run()
-            dialog.destroy()
-            if response != self.Gtk.ResponseType.OK:
-                return
-        self._run_helper(["service", action, unit], "%s %s" % (action, unit))
+            question = self.s["confirm_stop"] % unit
+        else:
+            question = self.s["confirm_service"] % (action, unit)
+        if not self.ask(question):
+            return
+        self._run_helper(["service", action, unit], "%s %s" % (action, unit), confirmed=True)
 
 
 def self_test():
