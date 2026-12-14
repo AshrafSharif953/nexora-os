@@ -194,6 +194,12 @@ def main():
         check("install entry keeps the serial console for the boot test",
               "console=ttyS0,115200" in isolinux, isolinux)
 
+        # the build guard must look for the same path the hook writes, or a build fails on
+        # a correct ISO (it did, once)
+        build_iso = open(os.path.join(ROOT, "scripts", "build-iso.sh"), encoding="utf-8").read()
+        check("the build guard checks the same preseed path the hook writes",
+              "preseed/file=/preseed.cfg" in build_iso, "build-iso.sh still looks elsewhere")
+
         grub = open(os.path.join(binary, "boot", "grub", "install_start.cfg")).read()
         check("grub install entry references the preseed",
               "preseed/file=/preseed.cfg" in grub, grub)

@@ -54,8 +54,8 @@ putting NEXORA's identity on the installer that ships inside it.
 
 ### Tests
 
-`bash tests/run-all.sh`: **93 checks, 0 failures**. New:
-`tests/test-installer-branding.py`, 20 checks, and two new checks in `test-boot-branding.sh` covering the initrd rewrite (including
+`bash tests/run-all.sh`: **94 checks, 0 failures**. New:
+`tests/test-installer-branding.py`, 21 checks, and two new checks in `test-boot-branding.sh` covering the initrd rewrite (including
 that the archive still parses and other files are untouched) and the preseed wiring in
 both menu trees.
 

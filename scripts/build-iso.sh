@@ -67,11 +67,18 @@ if [ "$NEXORA_INSTALLER" = "live" ]; then
     fi
     echo "installer: NEXORA banner inside the graphical installer initrd ($listed bytes)"
 
-    if ! grep -q "preseed/file=/cdrom/nexora-preseed.cfg" build/binary/isolinux/install.cfg; then
+    if ! grep -q "preseed/file=/preseed.cfg" build/binary/isolinux/install.cfg; then
         echo "BUILD FAILED: the installer entries do not reference the NEXORA preseed"
         exit 1
     fi
-    echo "installer: Arabic preseed wired into the install entries"
+    preseed_size=$(stat -c%s installer/nexora-preseed.cfg)
+    if ! python3 scripts/brand-installer.py build/binary/install/gtk/initrd.gz --list \
+            | grep -q "preseed.cfg $preseed_size bytes"; then
+        echo "BUILD FAILED: the preseed is not inside the installer initrd"
+        echo "  the installer reads preseed/file= before it mounts the CD, so it must be there"
+        exit 1
+    fi
+    echo "installer: Arabic preseed inside the installer initrd and wired into the entries"
 fi
 
 bash scripts/verify-iso.sh "dist/$iso_name" build/binary/live/filesystem.squashfs
