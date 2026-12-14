@@ -11,14 +11,16 @@ The first buildable milestone. It produces a real hybrid ISO from a Debian 13
 - XFCE 4.20 desktop configured as NEXORA: Whisker menu with the NEXORA mark, dark
   panel, Arabic clock, dark GTK theme, NEXORA wallpaper.
 - Arabic first: `ar_EG.UTF-8` locale, `eg,us` keyboard with `Alt+Shift`, Africa/Cairo
-  timezone, Noto/Amiri/KACST Arabic fonts, Arabic spell-check, Firefox and
-  LibreOffice Arabic language packs.
+  timezone, Noto and Amiri Arabic fonts, Arabic spell-check, Firefox Arabic
+  language pack.
 - Identity: `NEXORA OS` in `/etc/os-release`, custom `/etc/issue` and `/etc/motd`,
   logo, wallpaper, GTK 3 and GTK 4 theme, lightdm login screen, plymouth boot
   splash, renamed boot menu entries.
-- Applications: Firefox ESR, LibreOffice Writer and Calc, Thunar, Mousepad,
-  Ristretto, Evince, File Roller, Galculator, terminal — plus NEXORA Welcome and
-  NEXORA Security Check.
+- Applications: Firefox ESR, Thunar, Mousepad, Ristretto, Evince, File Roller,
+  Galculator, XFCE Terminal — plus NEXORA Welcome and NEXORA Security Check.
+- Not in the image: LibreOffice. It pushes the ISO past the 2 GiB limit GitHub
+  allows for a release download. `sudo apt install libreoffice-writer
+  libreoffice-calc` adds it, and the app store milestone will offer it properly.
 - Installer: the stock Debian installer, reachable from the boot menu entry
   "Install NEXORA OS". Unbranded, and there is no install icon inside the live
   session in 0.1.0.

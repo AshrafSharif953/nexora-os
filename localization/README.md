@@ -17,7 +17,8 @@ What the build does today (all in
 
 Fonts installed: Noto Sans Arabic (UI), Noto Kufi Arabic (headings), Noto Naskh
 Arabic, Amiri, KACST, Noto Color Emoji. Arabic spell-check: `hunspell-ar`.
-Arabic language packs: Firefox ESR and LibreOffice.
+Arabic language pack: Firefox ESR. LibreOffice is not in the 0.1.0 image (see
+`docs/RELEASE-NOTES.md`), so its language pack is not installed either.
 
 Known gaps, not hidden:
 

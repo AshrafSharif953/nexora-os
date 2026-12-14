@@ -1,7 +1,9 @@
 # NEXORA OS - applications installed by default.
+#
+# Deliberately small. The first ISO has to stay under the 2 GiB GitHub release
+# asset limit so it can be downloaded without an account, so the office suite is
+# not in the image: `apt install libreoffice-writer libreoffice-calc` adds it, and
+# the app store milestone will offer it properly. See docs/STATUS.md.
 firefox-esr
-libreoffice-writer
-libreoffice-calc
-libreoffice-gtk3
 python3-gi
 gir1.2-gtk-3.0

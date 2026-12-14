@@ -34,6 +34,15 @@ iso_name="nexora-os-${NEXORA_VERSION}-amd64.iso"
 mv "$iso_src" "dist/$iso_name"
 ( cd dist && sha256sum "$iso_name" > SHA256SUMS )
 
+iso_size=$(stat -c%s "dist/$iso_name")
+# GitHub rejects release assets of 2 GiB or more, and the public download link is
+# the point of the nightly release. Fail here instead of after a 10 minute upload.
+if [ "$iso_size" -ge 2147483648 ]; then
+    echo "BUILD FAILED: $iso_name is $iso_size bytes, at or over the 2 GiB GitHub release"
+    echo "asset limit. Trim core/live-build/config/package-lists/ and rebuild."
+    exit 1
+fi
+
 if [ "$NEXORA_INSTALLER" = "live" ]; then
     if [ -d build/binary/install ]; then
         echo "installer: Debian installer present in the ISO (boot menu entry)"

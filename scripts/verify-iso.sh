@@ -13,6 +13,10 @@ echo "iso:        $ISO"
 echo "size:       $size bytes ($(numfmt --to=iec "$size" 2>/dev/null || echo "$size"))"
 echo "sha256:     $(sha256sum "$ISO" | cut -d' ' -f1)"
 
+if [ "$size" -ge 2147483648 ]; then
+    echo "WARN: ISO is at or over 2 GiB, the nightly release upload will be rejected"
+fi
+
 if [ "$size" -lt 300000000 ]; then
     echo "FAIL: ISO is smaller than 300 MB, the build is broken"
     exit 1

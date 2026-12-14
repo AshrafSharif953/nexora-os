@@ -35,7 +35,8 @@
 
 | التشغيل | النتيجة |
 | --- | --- |
-| 1 (2026-12-14) | فشل عند تثبيت الحزم: `fonts-kacst` غير موجود في دبيان 13، و`live-installer-launcher` غير موجود في دبيان أصلًا. أُصلحا: حُذفت الأولى، واستُبدل الثاني بمُدخل «Install NEXORA OS» في قائمة الإقلاع |
+| 1 (2026-12-14) | فشل عند تثبيت الحزم: `fonts-kacst` غير موجود في دبيان 13، و`live-installer-launcher` غير موجود في دبيان أصلًا. أُصلحا |
+| 2 (2026-12-14) | **بُني الـ ISO بنجاح** (2,216,116,224 بايت، sha256 يبدأ بـ `d57a3d21`) ونجحت كل فحوص المحتوى. لكن رفع الملف إلى قسم Releases رُفض: جيت هاب يرفض أي ملف ≥ 2 جيجابايت. حُذف LibreOffice من الصورة لينزل الحجم تحت الحد |
 
 ## ما لم يُختبر بعد
 
@@ -79,7 +80,8 @@ automatic updates · Arabic installer translation · NEXORA `.deb` packages.
 
 | run | result |
 | --- | --- |
-| 1 (2026-12-14) | Failed at the package install stage: `fonts-kacst` is not in Debian 13 and `live-installer-launcher` does not exist in Debian at all. Fixed: the first was dropped, the second was replaced by the "Install NEXORA OS" boot menu entry |
+| 1 (2026-12-14) | Failed at the package install stage: `fonts-kacst` is not in Debian 13 and `live-installer-launcher` does not exist in Debian at all. Fixed |
+| 2 (2026-12-14) | **The ISO built** (2,216,116,224 bytes, sha256 `d57a3d21…`) and every content check passed. The nightly release upload was then rejected: GitHub refuses release assets of 2 GiB or more. LibreOffice was dropped from the image to get under the limit |
 
 ## Not yet tested
 

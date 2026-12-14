@@ -1,8 +1,9 @@
 # NEXORA OS - Arabic-first language layer.
+# Office and browser language packs are only useful with the matching application;
+# Firefox is in the image, LibreOffice is not (see nexora-apps.list.chroot).
 fonts-noto-core
 fonts-noto-color-emoji
 fonts-hosny-amiri
 hunspell-ar
 firefox-esr-l10n-ar
-libreoffice-l10n-ar
 task-arabic-desktop
