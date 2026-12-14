@@ -1,94 +1,135 @@
 <div dir="rtl">
 
-# حالة المشروع — NEXORA OS 0.1.0 «نواة»
+# حالة المشروع — NEXORA OS 0.2.0 «شروق»
 
-آخر تحديث: 2026-12-14.
-
-هذا الملف هو المصدر الوحيد للحقيقة عن ما يعمل وما لا يعمل. أي ادعاء في أي ملف
-آخر يُصحَّح من هنا.
+آخر تحديث: 2026-12-14. هذا الملف هو المصدر الوحيد للحقيقة.
 
 ## يعمل ومُتحقَّق منه
 
 | المكوّن | الدليل |
 | --- | --- |
-| إعداد live-build يبني ISO هجين من Debian 13 (trixie) | `core/live-build/` |
-| ISO حقيقي مبني على GitHub Actions ومتاح للتنزيل | التشغيل 3 نجح: `nexora-os-0.1.0-amd64.iso`، 2,103,607,296 بايت، sha256 `738b7405…`، في قسم Releases |
-| عربي أولًا: لغة `ar_EG.UTF-8`، لوحة مفاتيح `eg,us`، منطقة زمنية القاهرة | خطاف `0100-nexora-branding.hook.chroot` |
-| هوية بصرية: شعار، خلفية، ثيم GTK، شاشة دخول، شاشة إقلاع، اسم التوزيعة | `themes/` + `includes.chroot/` |
-| تطبيقان حقيقيان: «مرحبًا بك في نكسورا» و«فحص أمان نكسورا» | `system-manager/`, `cybersecurity/` |
-| اختبارات ثابتة + تحقق من محتوى الـ ISO | `tests/`, `scripts/verify-iso.sh` |
+| ISO هجين من Debian 13 (trixie) يُبنى على GitHub Actions | التشغيل 3 (0.1.0) نجح؛ 0.2.0 في السجل أدناه |
+| عربي أولًا: `ar_EG.UTF-8`، لوحة مفاتيح `eg,us`، القاهرة | `verify-iso.sh` يفحص المحتوى داخل الـsquashfs |
+| الهوية: شعار، خلفية، ثيم GTK، شاشة دخول، شاشة إقلاع | `verify-iso.sh` يفحص وجود الملفات |
+| **مساعد نكسورا** (جديد في 0.2.0) | عميل المزوّد مُختبر مقابل Ollama وهمي ومزوّد OpenAI وهمي: 11 فحصًا |
+| **مدير نظام نكسورا** (جديد في 0.2.0) | جمع البيانات مُختبر على جهاز البناء + 14 فحصًا لرفض المساعد المُميّز للأوامر غير المسموحة |
+| تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0، والبناء يفشل الآن إن بقيت التسمية دبيان |
 
 ## جزئي
 
 | المكوّن | الحالة |
 | --- | --- |
-| المُثبِّت | مثبّت دبيان الرسمي، يعمل لكن **بدون هوية نكسورا** |
-| مركز الأمان | نسخة سطر أوامر للقراءة فقط؛ لا واجهة رسومية ولا إصلاح تلقائي |
-| التقوية الأمنية | بعض قيم sysctl فقط؛ لا جدار ناري مُهيَّأ ولا AppArmor في وضع الحظر |
-| تسمية شاشة الإقلاع | تُعاد تسمية قوائم syslinux/GRUB بالنص؛ لا صورة إقلاع مخصصة |
+| المُثبِّت | مثبّت دبيان الرسمي من قائمة الإقلاع، بلا هوية نكسورا |
+| مركز الأمان | سطر أوامر للقراءة فقط؛ لا واجهة رسومية ولا إصلاح تلقائي |
+| التقوية الأمنية | بعض قيم sysctl؛ لا جدار ناري ولا AppArmor في وضع الحظر |
+| إجراءات مدير النظام | تُنفَّذ عبر `pkexec` والمساعد المُميّز؛ لم تُجرَّب في بيئة polkit حقيقية بعد |
 
 ## لم يبدأ
 
-متجر التطبيقات · المساعد الذكي · Developer Studio · Data Lab · مستودع حزم نكسورا ·
-التحديثات الآلية · ترجمة عربية للمثبّت · حزم `.deb` خاصة بنكسورا.
+متجر التطبيقات · Developer Studio · Data Lab · مستودع حزم نكسورا · التحديثات الآلية ·
+ترجمة عربية للمثبّت · حزم `.deb` خاصة بنكسورا.
+
+## مراجعة 0.1.0 — العيوب التي وجدتها فعلًا
+
+فُحص المستودع، وتنزيل الـISO المنشور (2,103,607,296 بايت، البصمة مطابقة)، ومحتواه
+(`isolinux/live.cfg`، `boot/grub/grub.cfg`، `.disk/info`، `.disk/mkisofs`)، وسجل بناء
+التشغيل 3. النتائج:
+
+| # | العيب | الخطورة | الحالة في 0.2.0 |
+| --- | --- | --- | --- |
+| 1 | قائمة الإقلاع تقول «Live system (amd64)» لا «NEXORA OS». السبب: الخطاف كان في `config/binary_local-hooks/` وlive-build 3 لا يقرأ هذا المسار (السجل يُظهر `lb binary_hooks` بلا أي خطاف نُفِّذ) | عالية | **أُصلح**: نُقل إلى `config/hooks/binary/`، والبناء يفشل الآن إن لم تتغيّر التسمية |
+| 2 | `.disk/info` يقول «Debian GNU/Linux 0.1.0 "Trixie"» (اسم وحدة التخزين نفسها `NEXORA_OS`، لكن هذا الملف يظهر في أدوات قراءة الأقراص) | منخفضة | مسجّل، لم يُصلح |
+| 3 | لا أحد أقلع الـISO، ولا اختبار إقلاع في CI | عالية | مسجّل، خارج نطاق هذه الجولة |
+| 4 | زخرفة النوافذ (xfwm4) ثيمها «Default» لأن لا ملفات ثيم xfwm4 في المستودع | متوسطة | مسجّل، لم يُصلح |
+| 5 | شاشة الإقلاع (plymouth) لم تُرَ على شاشة حقيقية قط | متوسطة | مسجّل |
+| 6 | تخطيط اللوحة وملفات xfconf لم تُرَ في جلسة حقيقية | متوسطة | مسجّل |
+| 7 | المثبّت بهوية دبيان | متوسطة | مسجّل |
+| 8 | LibreOffice غير موجود (حد 2 جيجابايت) | متوسطة | مسجّل |
+| 9 | `LANGUAGE=ar` يجعل التطبيقات غير المترجمة ترجع للإنجليزية، فتُخلط اللغات في بعض النوافذ | منخفضة | مسجّل |
+| 10 | الهامش تحت سقف 2 جيجابايت = 43,876,352 بايت فقط؛ أي إضافة كبيرة تحتاج حذف غيرها | قيد | مسجّل، والبناء يفشل عند تجاوز السقف |
+| 11 | واجهات GTK لا يختبرها أي اختبار؛ المُختبر هو طبقة البيانات والعميل فقط | بنيوية | مسجّل |
 
 ## سجل البناء
 
 | التشغيل | النتيجة |
 | --- | --- |
-| 1 (2026-12-14) | فشل عند تثبيت الحزم: `fonts-kacst` غير موجود في دبيان 13، و`live-installer-launcher` غير موجود في دبيان أصلًا. أُصلحا |
-| 2 (2026-12-14) | **بُني الـ ISO بنجاح** (2,216,116,224 بايت، sha256 يبدأ بـ `d57a3d21`) ونجحت كل فحوص المحتوى. لكن رفع الملف إلى قسم Releases رُفض: جيت هاب يرفض أي ملف ≥ 2 جيجابايت. حُذف LibreOffice من الصورة لينزل الحجم تحت الحد |
-| 3 (2026-12-14) | **نجح بالكامل**: `nexora-os-0.1.0-amd64.iso`، 2,103,607,296 بايت (1.96 جيجابايت)، sha256 `738b7405432e3ec300f13fbbec14b2a4a4b5f12a12370f2a060a7bcb45c33bd9`، نجحت كل فحوص المحتوى، ورُفع كـ artifact وكملف في Releases |
+| 1 (2026-12-14) | فشل: `fonts-kacst` غير موجود في دبيان 13، و`live-installer-launcher` غير موجود في دبيان |
+| 2 (2026-12-14) | بُني ISO بحجم 2,216,116,224 بايت ونجحت فحوصه، لكن رُفض رفعه إلى Releases (سقف 2 جيجابايت) |
+| 3 (2026-12-14) | نجح بالكامل: 2,103,607,296 بايت، sha256 `738b7405…` |
+| 4 (0.2.0) | انظر آخر تحديث أدناه |
 
 ## ما لم يُختبر بعد
 
-**الإقلاع الفعلي.** لا يوجد اختبار إقلاع آلي في CI بعد، ولم يُقلع الـ ISO على جهاز
-حقيقي أو افتراضي في هذه المرحلة. أول من يقلع النسخة هو صاحب المشروع، والنتيجة
-تُدوَّن هنا. حتى ذلك الحين، أي كلام عن «نسخة تعمل على جهازك» غير مؤكد.
+**الإقلاع.** لا اختبار إقلاع آلي، ولم يُقلع أي إصدار على جهاز حقيقي أو افتراضي حتى الآن.
+كذلك لم تُجرَّب إجراءات مدير النظام التي تحتاج صلاحيات (`pkexec`) في جلسة polkit حقيقية،
+ولا واجهات GTK لأي تطبيق. كل ما هو مكتوب أعلاه كـ«يعمل» يعني: مُختبر بالطريقة المذكورة
+في عموده، لا أكثر.
 
 </div>
 
 ---
 
-# Project status — NEXORA OS 0.1.0 "Nawah"
+# Project status — NEXORA OS 0.2.0 "Shorouk"
 
-Last updated: 2026-12-14. This file is the single source of truth for what works.
+Last updated: 2026-12-14. This file is the single source of truth.
 
 ## Works and is verified
 
 | Component | Evidence |
 | --- | --- |
-| A live-build configuration that assembles a hybrid ISO from Debian 13 (trixie) | `core/live-build/` |
-| A real ISO built by GitHub Actions and publicly downloadable | Run 3 succeeded: `nexora-os-0.1.0-amd64.iso`, 2,103,607,296 bytes, sha256 `738b7405…`, attached to the nightly release |
-| Arabic first: `ar_EG.UTF-8` locale, `eg,us` keyboard, Africa/Cairo timezone | `hooks/live/0100-nexora-branding.hook.chroot` |
-| Visual identity: logo, wallpaper, GTK theme, login screen, boot splash, distribution name | `themes/`, `includes.chroot/` |
-| Two real applications: NEXORA Welcome and NEXORA Security Check | `system-manager/`, `cybersecurity/` |
-| Static tests plus ISO content verification | `tests/`, `scripts/verify-iso.sh` |
+| A hybrid ISO from Debian 13 (trixie), built by GitHub Actions | Run 3 (0.1.0) succeeded; 0.2.0 in the build log below |
+| Arabic first: `ar_EG.UTF-8`, `eg,us` keyboard, Cairo | `verify-iso.sh` reads the contents of the squashfs |
+| Identity: logo, wallpaper, GTK theme, login screen, boot splash | `verify-iso.sh` asserts the files are inside the image |
+| **NEXORA Assistant** (new in 0.2.0) | Provider client tested against a fake Ollama and a fake OpenAI-compatible server: 11 checks |
+| **NEXORA System Manager** (new in 0.2.0) | Data collection tested on the build host, plus 14 checks that the privileged helper refuses everything it must refuse |
+| Boot menu labelled "NEXORA OS" | Fixed in 0.2.0; the build now fails if the menu is still Debian's |
 
 ## Partial
 
 | Component | State |
 | --- | --- |
-| Installer | The stock Debian installer runs, but it is **not NEXORA-branded** |
-| Security centre | Command-line, read-only. No GUI, no automatic remediation |
-| Hardening | A few sysctl values only. No firewall profile, AppArmor not enforcing |
-| Boot menu | Entries renamed by text substitution; no custom boot artwork |
+| Installer | The stock Debian installer, from the boot menu, unbranded |
+| Security centre | Command line, read-only. No GUI, no automatic remediation |
+| Hardening | A few sysctl values; no firewall profile, AppArmor not enforcing |
+| System manager actions | Run through `pkexec` and a small privileged helper; not exercised in a real polkit session yet |
 
 ## Not started
 
-App store · AI assistant · Developer Studio · Data Lab · NEXORA package repository ·
-automatic updates · Arabic installer translation · NEXORA `.deb` packages.
+App store · Developer Studio · Data Lab · NEXORA package repository · automatic
+updates · Arabic installer translation · NEXORA `.deb` packages.
+
+## Review of 0.1.0 — the defects I actually found
+
+I inspected the repository, downloaded the published ISO (2,103,607,296 bytes, checksum
+matches), read its contents (`isolinux/live.cfg`, `boot/grub/grub.cfg`, `.disk/info`,
+`.disk/mkisofs`) and the run 3 build log.
+
+| # | Defect | Severity | State in 0.2.0 |
+| --- | --- | --- | --- |
+| 1 | The boot menu said "Live system (amd64)", not "NEXORA OS". Cause: the hook lived in `config/binary_local-hooks/`, which live-build 3 does not scan (the log shows `lb binary_hooks` running with no hook executed) | high | **Fixed**: moved to `config/hooks/binary/`; the build now fails if the label does not change |
+| 2 | `.disk/info` says "Debian GNU/Linux 0.1.0 \"Trixie\"" (the volume label itself is `NEXORA_OS`) | low | Recorded, not fixed |
+| 3 | Nobody has booted the ISO, and CI does not boot it | high | Recorded, out of scope this round |
+| 4 | Window decorations are the xfwm4 "Default" theme: no xfwm4 theme assets ship | medium | Recorded, not fixed |
+| 5 | The plymouth splash has never been seen on a screen | medium | Recorded |
+| 6 | The panel layout and xfconf files have never been rendered in a real session | medium | Recorded |
+| 7 | The installer is Debian-branded | medium | Recorded |
+| 8 | LibreOffice is absent (2 GiB release limit) | medium | Recorded |
+| 9 | `LANGUAGE=ar` makes untranslated applications fall back to English, so some stock dialogs mix languages | low | Recorded |
+| 10 | Headroom under the 2 GiB cap is only 43,876,352 bytes: any large addition needs something removed | constraint | Recorded; the build fails when the cap is crossed |
+| 11 | No test exercises any GTK interface; only the data and client layers are tested | structural | Recorded |
 
 ## Build log
 
 | run | result |
 | --- | --- |
-| 1 (2026-12-14) | Failed at the package install stage: `fonts-kacst` is not in Debian 13 and `live-installer-launcher` does not exist in Debian at all. Fixed |
-| 2 (2026-12-14) | **The ISO built** (2,216,116,224 bytes, sha256 `d57a3d21…`) and every content check passed. The nightly release upload was then rejected: GitHub refuses release assets of 2 GiB or more. LibreOffice was dropped from the image to get under the limit |
-| 3 (2026-12-14) | **Full success**: `nexora-os-0.1.0-amd64.iso`, 2,103,607,296 bytes (1.96 GiB), sha256 `738b7405432e3ec300f13fbbec14b2a4a4b5f12a12370f2a060a7bcb45c33bd9`, every content check passed, uploaded as an artifact and as a release asset |
+| 1 (2026-12-14) | Failed: `fonts-kacst` is not in Debian 13, `live-installer-launcher` does not exist in Debian |
+| 2 (2026-12-14) | ISO built at 2,216,116,224 bytes and passed every content check, but the release upload was rejected (2 GiB cap) |
+| 3 (2026-12-14) | Full success: 2,103,607,296 bytes, sha256 `738b7405…` |
+| 4 (0.2.0) | See the latest entry below |
 
 ## Not yet tested
 
-**Booting.** CI does not boot the ISO yet, and no one has booted this image on real
-hardware or in a VM at milestone 1. The first boot is done by the project owner and
-the result is recorded here. Until then, no claim that it boots is verified.
+**Booting.** There is no automated boot test and no version of this image has been booted
+on real hardware or in a VM. The system manager's privileged actions have not run in a
+real polkit session, and no GTK window has been exercised by a test. Everything above
+marked "works" means: verified the way its evidence column says, and nothing more.

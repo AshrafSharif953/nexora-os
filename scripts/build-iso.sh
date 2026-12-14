@@ -43,6 +43,12 @@ if [ "$iso_size" -ge 2147483648 ]; then
     exit 1
 fi
 
+if ! grep -q "NEXORA OS" build/binary/isolinux/live.cfg 2>/dev/null; then
+    echo "BUILD FAILED: the boot menu is not branded (isolinux/live.cfg has no NEXORA label)."
+    echo "Check core/live-build/config/hooks/binary/9000-nexora-boot-branding.hook.binary."
+    exit 1
+fi
+
 if [ "$NEXORA_INSTALLER" = "live" ]; then
     if [ -d build/binary/install ]; then
         echo "installer: Debian installer present in the ISO (boot menu entry)"

@@ -4,7 +4,7 @@
 
 توزيعة لينكس **عربية أولًا** مبنية على **Debian 13 (trixie)**، بهوية بصرية خاصة، تُبنى آليًا إلى ملف ISO حقيقي على GitHub Actions.
 
-**الإصدار: 0.1.0 «نواة» — المرحلة الأولى (Milestone 1). نسخة تجريبية للمطوّرين، ليست جاهزة للاستخدام اليومي بعد.**
+**الإصدار: 0.2.0 «شروق» — نسخة تجريبية للمطوّرين، ليست جاهزة للاستخدام اليومي بعد.**
 
 ## ما هذا المشروع فعلًا
 
@@ -20,7 +20,7 @@
 
 أحدث ISO (2.0 جيجابايت، لا يحتاج تسجيل دخول):
 
-https://github.com/AshrafSharif953/nexora-os/releases/download/nightly/nexora-os-0.1.0-amd64.iso
+https://github.com/AshrafSharif953/nexora-os/releases/download/nightly/nexora-os-0.2.0-amd64.iso
 
 بصمة الملف موجودة في `SHA256SUMS` بجواره في نفس القسم. اكتبه على فلاشة 4 جيجا
 واقلع منها (التفاصيل في `docs/INSTALL.md`).
@@ -37,11 +37,11 @@ https://github.com/AshrafSharif953/nexora-os/releases/download/nightly/nexora-os
 ```
 core/              إعدادات live-build (القاعدة، الحزم، الخطافات)
 desktop/           إعدادات سطح المكتب (XFCE) والجلسة
-ai/                المساعد الذكي — لم يبدأ
+ai/                مساعد نكسورا (Ollama أو مفتاحك السحابي)
 cybersecurity/     مركز الأمان
 developer-studio/  بيئة المطوّر — لم يبدأ
 data-lab/          مختبر البيانات — لم يبدأ
-system-manager/    تطبيقات نظام نكسورا
+system-manager/    مدير النظام وتطبيقات نكسورا
 app-store/         المتجر — لم يبدأ
 installer/         المُثبِّت
 packages/          حزم إضافية خاصة بنكسورا
@@ -65,11 +65,11 @@ docs/              التوثيق وقرارات التصميم
 
 An **Arabic-first** Linux distribution built on **Debian 13 (trixie)** with its own visual identity, assembled into a real bootable ISO with `live-build` and built automatically by GitHub Actions.
 
-**Version 0.1.0 "Nawah" — Milestone 1. Developer preview, not a daily driver.**
+**Version 0.2.0 "Shorouk" — developer preview, not a daily driver.**
 
-- What it is: a configured XFCE desktop on a real Debian base, Arabic locale and keyboard by default, NEXORA branding (name, logo, wallpaper, boot splash, login screen, GTK theme), packaged as a hybrid ISO.
+- What it is: a configured XFCE desktop on a real Debian base, Arabic locale and keyboard by default, NEXORA branding, and two NEXORA applications (an assistant that talks to your own Ollama or cloud key, and a system manager that shows and changes system state), packaged as a hybrid ISO.
 - What it is not: a desktop environment written from scratch, or a production-ready distribution.
-- Download: https://github.com/AshrafSharif953/nexora-os/releases/download/nightly/nexora-os-0.1.0-amd64.iso (2.0 GB, no login needed; verify it against `SHA256SUMS` next to it).
+- Download: https://github.com/AshrafSharif953/nexora-os/releases/download/nightly/nexora-os-0.2.0-amd64.iso (2.0 GB, no login needed; verify it against `SHA256SUMS` next to it).
 - Status: `docs/STATUS.md` is the source of truth for what works, what is partial and what has not started.
 - Build: `.github/workflows/build-iso.yml` (CI) or `docs/BUILD.md` (local).
 

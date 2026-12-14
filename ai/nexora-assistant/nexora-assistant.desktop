@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA Assistant
+Name[ar]=مساعد نكسورا
+Comment=Desktop assistant: local Ollama or your own cloud key
+Comment[ar]=مساعد سطح مكتب: Ollama محلي أو مفتاحك السحابي
+Exec=/usr/local/bin/nexora-assistant
+Icon=/usr/share/pixmaps/nexora/nexora-logo.svg
+Terminal=false
+Categories=Utility;Office;
+Keywords=assistant;ai;ollama;chat;
+StartupNotify=true

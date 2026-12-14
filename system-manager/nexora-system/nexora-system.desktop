@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA System Manager
+Name[ar]=مدير نظام نكسورا
+Comment=System information, packages, services and updates
+Comment[ar]=معلومات النظام والحزم والخدمات والتحديثات
+Exec=/usr/local/bin/nexora-system
+Icon=preferences-system
+Terminal=false
+Categories=System;Settings;
+Keywords=system;services;packages;updates;
+StartupNotify=true

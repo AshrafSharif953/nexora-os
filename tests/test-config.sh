@@ -40,6 +40,11 @@ for path in [
     "themes/nexora-theme/gtk-4.0/gtk.css",
     "system-manager/nexora-welcome/nexora-welcome.py",
     "cybersecurity/nexora-security-check/nexora-security-check",
+    "ai/nexora-assistant/nexora-assistant.py",
+    "ai/nexora-assistant/nexora-assistant.desktop",
+    "system-manager/nexora-system/nexora-system.py",
+    "system-manager/nexora-system/nexora-system.desktop",
+    "system-manager/nexora-system/nexora-system-helper",
 ]:
     if not os.path.exists(path):
         errors.append("missing branding file: %s" % path)

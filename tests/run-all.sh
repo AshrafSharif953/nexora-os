@@ -10,6 +10,11 @@ for t in tests/check-repo.sh tests/test-config.sh tests/test-apps.sh; do
         rc=1
     fi
 done
+echo "== python3 tests/test-assistant-client.py"
+python3 tests/test-assistant-client.py || rc=1
+echo "== python3 tests/test-system-manager.py"
+python3 tests/test-system-manager.py || rc=1
+
 if [ "$rc" -eq 0 ]; then
     echo "== all local tests passed"
 else

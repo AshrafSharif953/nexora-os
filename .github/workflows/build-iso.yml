@@ -19,8 +19,8 @@ permissions:
   contents: write
 
 env:
-  NEXORA_VERSION: "0.1.0"
-  NEXORA_CODENAME: "nawah"
+  NEXORA_VERSION: "0.2.0"
+  NEXORA_CODENAME: "shorouk"
 
 jobs:
   build:
@@ -81,4 +81,9 @@ jobs:
             gh release create nightly --prerelease \
               --title "NEXORA OS nightly" \
               --notes "Automatic build from the main branch. Download the ISO below; verify it with SHA256SUMS."
+          # Keep exactly one ISO in the release: drop assets from older versions so
+          # nobody downloads last week's image by mistake.
+          gh release view nightly --json assets \
+            -q '.assets[] | select(.name|endswith(".iso")) | .name' \
+            | while read -r asset; do gh release delete-asset nightly "$asset" -y; done
           gh release upload nightly dist/*.iso dist/SHA256SUMS --clobber

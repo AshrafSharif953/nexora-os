@@ -1,5 +1,51 @@
 # Release notes
 
+## 0.2.0 "Shorouk" — developer preview (2026-12-14)
+
+Adds the two applications the round asked for, and fixes the boot menu that 0.1.0
+shipped still labelled "Live system".
+
+### New and working
+
+- **NEXORA Assistant** (`ai/nexora-assistant/`): a GTK3 desktop assistant with an
+  Arabic interface. It talks to Ollama on `localhost:11434` when Ollama is running,
+  or to any OpenAI-compatible endpoint the user configures with their own key. It
+  streams replies token by token, keeps the conversation in memory, and when no
+  provider is reachable it says so in the window instead of failing quietly. No
+  model and no key ship inside the ISO. The key goes to the system keyring when
+  `secret-tool` exists, otherwise to a 0600 file the settings dialog warns about.
+- **NEXORA System Manager** (`system-manager/nexora-system/`): four tabs. System
+  information read from the running machine, the installed package list with
+  search, systemd services with start/stop/restart, and pending updates with
+  "refresh package lists" and "install updates". The actions run as root through
+  one small helper (`/usr/local/libexec/nexora-system-helper`) started by `pkexec`;
+  the helper validates every argument and refuses anything outside its whitelist.
+- **Boot menu branding fixed**: the 0.1.0 hook sat in a directory live-build 3 does
+  not scan, so the ISO said "Live system (amd64)". It now lives in
+  `config/hooks/binary/`, and the build fails if the label is still Debian's.
+
+### Verified this round
+
+- The assistant's provider client against a fake Ollama and a fake OpenAI-compatible
+  server: model discovery, token streaming, full-text assembly, readable errors for
+  a missing model and a missing key, `probe()` returning "none" with a reason, and a
+  0600 config file. 11 checks, `tests/test-assistant-client.py`.
+- The system manager's data collection on the build host (system, packages,
+  services, updates) and the helper's argument validation, including shell
+  metacharacters, path traversal and unknown actions: 14 checks,
+  `tests/test-system-manager.py`.
+- The ISO contents, as before, by `scripts/verify-iso.sh`, extended to the two new
+  applications and the helper.
+
+### Not verified
+
+- No GTK window has been opened by a test, so the interfaces themselves are
+  unexercised.
+- The privileged actions (`pkexec` + helper) have not run in a real polkit session.
+  On the live image the admin password is the Debian live default, `live`.
+- Booting is still untested. `docs/STATUS.md` lists every open defect from the 0.1.0
+  review, including the ones this round did not fix.
+
 ## 0.1.0 "Nawah" — developer preview (2026-12-14)
 
 The first buildable milestone. It produces a real hybrid ISO from a Debian 13

@@ -11,9 +11,10 @@ how much of the result they own:
 │   → themes/, includes.chroot/, hooks/                        │
 ├──────────────────────────────────────────────────────────────┤
 │ NEXORA applications                                          │
-│   nexora-welcome, nexora-security-check (real, small,        │
-│   read from the running system)                              │
-│   → system-manager/, cybersecurity/                          │
+│   nexora-welcome, nexora-security-check,                     │
+│   nexora-assistant (Ollama / your own cloud key),            │
+│   nexora-system (info, packages, services, updates)          │
+│   → system-manager/, cybersecurity/, ai/                     │
 ├──────────────────────────────────────────────────────────────┤
 │ Debian 13 (trixie) + XFCE 4.20                               │
 │   packages, kernel, init, display manager, desktop           │

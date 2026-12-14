@@ -59,6 +59,10 @@ has_file usr/share/pixmaps/nexora/nexora-logo.svg
 has_file usr/share/plymouth/themes/nexora/nexora.plymouth
 has_file usr/local/bin/nexora-welcome
 has_file usr/local/bin/nexora-security-check
+has_file usr/local/bin/nexora-assistant
+has_file usr/local/bin/nexora-system
+has_file usr/local/libexec/nexora-system-helper
+has_file usr/share/applications/nexora-system.desktop
 has_file usr/bin/firefox-esr
 has_file usr/bin/xfce4-session
 

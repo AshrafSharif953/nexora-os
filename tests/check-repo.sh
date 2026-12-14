@@ -21,7 +21,7 @@ for f in scripts/*.sh tests/*.sh core/live-build/auto/config; do
     fi
 done
 
-for f in core/live-build/auto/config core/live-build/config/hooks/live/*.hook.chroot core/live-build/config/binary_local-hooks/*.binary; do
+for f in core/live-build/auto/config core/live-build/config/hooks/live/*.hook.chroot core/live-build/config/hooks/binary/*.hook.binary; do
     [ -f "$f" ] || continue
     if [ ! -x "$f" ]; then
         echo "NOT EXECUTABLE: $f"

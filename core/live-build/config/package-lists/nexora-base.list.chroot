@@ -12,6 +12,7 @@ keyboard-configuration
 less
 locales
 nano
+pkexec
 sudo
 tzdata
 vim-tiny

@@ -22,6 +22,7 @@ INSTALLER="${NEXORA_INSTALLER:-live}"
 mkdir -p \
     "$INC/etc" \
     "$INC/usr/local/bin" \
+    "$INC/usr/local/libexec" \
     "$INC/usr/share/applications" \
     "$INC/usr/share/themes/Nexora-Dark" \
     "$INC/usr/share/backgrounds/nexora" \
@@ -75,6 +76,15 @@ fi
 install -m 0755 "$SRC/system-manager/nexora-welcome/nexora-welcome.py" "$INC/usr/local/bin/nexora-welcome"
 install -m 0644 "$SRC/system-manager/nexora-welcome/nexora-welcome.desktop" "$INC/usr/share/applications/nexora-welcome.desktop"
 install -m 0755 "$SRC/cybersecurity/nexora-security-check/nexora-security-check" "$INC/usr/local/bin/nexora-security-check"
+install -m 0644 "$SRC/cybersecurity/nexora-security-check/nexora-security-check.desktop" "$INC/usr/share/applications/nexora-security-check.desktop"
+
+install -m 0755 "$SRC/ai/nexora-assistant/nexora-assistant.py" "$INC/usr/local/bin/nexora-assistant"
+install -m 0644 "$SRC/ai/nexora-assistant/nexora-assistant.desktop" "$INC/usr/share/applications/nexora-assistant.desktop"
+
+install -m 0755 "$SRC/system-manager/nexora-system/nexora-system.py" "$INC/usr/local/bin/nexora-system"
+install -m 0644 "$SRC/system-manager/nexora-system/nexora-system.desktop" "$INC/usr/share/applications/nexora-system.desktop"
+mkdir -p "$INC/usr/local/libexec"
+install -m 0755 "$SRC/system-manager/nexora-system/nexora-system-helper" "$INC/usr/local/libexec/nexora-system-helper"
 install -m 0644 "$SRC/cybersecurity/nexora-security-check/nexora-security-check.desktop" "$INC/usr/share/applications/nexora-security-check.desktop"
 
 # ---- installer ----

@@ -1,0 +1,91 @@
+#!/bin/bash
+# NEXORA System Manager privileged helper.
+#
+# The only part of the system manager that runs as root. It is started through
+# pkexec by nexora-system.py and it accepts a fixed, validated command set. It
+# never evaluates a shell string built from user input.
+#
+#   nexora-system-helper update-lists
+#   nexora-system-helper upgrade
+#   nexora-system-helper service <start|stop|restart|enable|disable> <unit>
+#   nexora-system-helper --check <command> [args]   validate only, run nothing
+set -euo pipefail
+
+usage() {
+    echo "usage: nexora-system-helper update-lists | upgrade | service <action> <unit> | --check <command> [args]" >&2
+    exit 2
+}
+
+valid_unit() {
+    case "$1" in
+        ""|*[!A-Za-z0-9@._:-]*) return 1 ;;
+    esac
+    case "$1" in
+        *.service|*.socket|*.timer|*.target) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+valid_action() {
+    case "$1" in
+        start|stop|restart|enable|disable) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+validate() {
+    local command="${1:-}"
+    case "$command" in
+        update-lists|upgrade)
+            [ "$#" -eq 1 ] || return 1
+            ;;
+        service)
+            [ "$#" -eq 3 ] || return 1
+            valid_action "$2" || return 1
+            valid_unit "$3" || return 1
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+    return 0
+}
+
+check_only=0
+if [ "${1:-}" = "--check" ]; then
+    check_only=1
+    shift
+fi
+
+if ! validate "$@"; then
+    echo "nexora-system-helper: refused invalid arguments" >&2
+    usage
+fi
+
+if [ "$check_only" -eq 1 ]; then
+    echo "ok: arguments accepted"
+    exit 0
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "nexora-system-helper: must run as root (through pkexec)" >&2
+    exit 3
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+export LC_ALL=C
+
+case "$1" in
+    update-lists)
+        apt-get update
+        ;;
+    upgrade)
+        apt-get -y --no-install-recommends upgrade
+        ;;
+    service)
+        action="$2"
+        unit="$3"
+        systemctl "$action" "$unit"
+        systemctl status "$unit" --no-pager --lines=5 || true
+        ;;
+esac
