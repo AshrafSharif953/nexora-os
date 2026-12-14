@@ -135,6 +135,8 @@ jobs:
       - name: Publish rolling nightly release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # no checkout in this job, so tell gh which repository it is working on
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           gh release view nightly >/dev/null 2>&1 || \
