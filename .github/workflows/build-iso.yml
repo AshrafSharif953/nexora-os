@@ -51,7 +51,7 @@ jobs:
               export DEBIAN_FRONTEND=noninteractive
               apt-get update
               apt-get install -y --no-install-recommends \
-                live-build debootstrap apt-utils python3-minimal \
+                live-build debootstrap apt-utils python3 \
                 syslinux-common isolinux syslinux-efi grub-pc-bin grub-efi-amd64-bin \
                 mtools dosfstools squashfs-tools xz-utils bzip2 \
                 ca-certificates file
