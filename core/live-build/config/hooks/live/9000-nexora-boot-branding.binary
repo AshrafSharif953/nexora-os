@@ -26,7 +26,9 @@ for f in "$ROOT"/isolinux/isolinux.cfg \
          "$ROOT"/isolinux/install.cfg \
          "$ROOT"/isolinux/menu.cfg \
          "$ROOT"/boot/grub/grub.cfg \
-         "$ROOT"/boot/grub/config.cfg; do
+         "$ROOT"/boot/grub/config.cfg \
+         "$ROOT"/boot/grub/install_start.cfg \
+         "$ROOT"/boot/grub/install.cfg; do
     [ -f "$f" ] || continue
     before=$(cat "$f")
     sed -i \
@@ -37,6 +39,11 @@ for f in "$ROOT"/isolinux/isolinux.cfg \
         -e 's/^menuentry "Live system/menuentry "NEXORA OS live/g' \
         -e 's/^[[:space:]]*menuentry "Live system/[TAB]menuentry "NEXORA OS live/g' \
         -e 's/^menu title .*/menu title NEXORA OS 0.2/g' \
+        -e "s/menuentry 'Start installer with speech synthesis'/menuentry 'Install NEXORA OS (speech synthesis)'/g" \
+        -e "s/menuentry 'Start installer'/menuentry 'Install NEXORA OS'/g" \
+        -e "s/menuentry 'Install'/menuentry 'Install NEXORA OS'/g" \
+        -e 's/menu label Start \^installer with \^speech synthesis/menu label Install NEXORA OS (speech synthesis)/g' \
+        -e 's/menu label Start \^installer/menu label Install NEXORA OS/g' \
         "$f"
     if [ "$before" != "$(cat "$f")" ]; then
         changed=$((changed + 1))

@@ -29,7 +29,9 @@ shipped still labelled "Live system".
 - **Boot menu branding fixed**: the 0.1.0 hook sat in a directory live-build 3 does
   not scan, so the ISO said "Live system (amd64)". It now lives in
   `config/hooks/live/9000-nexora-boot-branding.binary` (the path live-build actually
-  executes), and the build fails if the label is still Debian's.
+  executes), and the build fails if the label is still Debian's. Live entries, the
+  menu title and the installer entries are all renamed, verified against the files
+  read out of a published ISO.
 
 ### Verified this round
 

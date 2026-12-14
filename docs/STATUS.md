@@ -57,7 +57,9 @@
 | 1 (2026-12-14) | فشل: `fonts-kacst` غير موجود في دبيان 13، و`live-installer-launcher` غير موجود في دبيان |
 | 2 (2026-12-14) | بُني ISO بحجم 2,216,116,224 بايت ونجحت فحوصه، لكن رُفض رفعه إلى Releases (سقف 2 جيجابايت) |
 | 3 (2026-12-14) | نجح بالكامل: 2,103,607,296 بايت، sha256 `738b7405…` |
-| 4 (0.2.0) | انظر آخر تحديث أدناه |
+| 4 (0.2.0) | فشل عند حارس قائمة الإقلاع: الخطاف لم يُنفَّذ بعد (كان في مسار لا يقرأه live-build). الحارس منع شحن ISO ثانٍ بهوية دبيان |
+| 5 (0.2.0) | نجح: 2,105,671,680 بايت، sha256 `8d792e59…`، وقائمة الإقلاع صارت «NEXORA OS (live)» في isolinux و«NEXORA OS live» في GRUB. بقيت مُدخلات المثبّت تقول «Start installer» فأُصلحت |
+| 6 (0.2.0) | انظر آخر تحديث أدناه |
 
 ## ما لم يُختبر بعد
 
@@ -127,7 +129,9 @@ matches), read its contents (`isolinux/live.cfg`, `boot/grub/grub.cfg`, `.disk/i
 | 1 (2026-12-14) | Failed: `fonts-kacst` is not in Debian 13, `live-installer-launcher` does not exist in Debian |
 | 2 (2026-12-14) | ISO built at 2,216,116,224 bytes and passed every content check, but the release upload was rejected (2 GiB cap) |
 | 3 (2026-12-14) | Full success: 2,103,607,296 bytes, sha256 `738b7405…` |
-| 4 (0.2.0) | See the latest entry below |
+| 4 (0.2.0) | Failed at the boot-menu guard: the hook had still never been executed (wrong path). The guard prevented a second Debian-branded ISO from shipping |
+| 5 (0.2.0) | Succeeded: 2,105,671,680 bytes, sha256 `8d792e59…`, and the menu now reads "NEXORA OS (live)" in isolinux and "NEXORA OS live" in GRUB. The installer entries still said "Start installer", so that was fixed |
+| 6 (0.2.0) | See the latest entry below |
 
 ## Not yet tested
 

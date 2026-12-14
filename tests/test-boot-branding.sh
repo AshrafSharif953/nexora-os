@@ -45,6 +45,20 @@ menuentry "Live system (amd64)" --hotkey=l {
 	linux /live/vmlinuz
 }
 EOF
+    cat > "$root/boot/grub/install_start.cfg" <<'EOF'
+menuentry 'Start installer' --hotkey=i {
+	linux	/install/gtk/vmlinuz vga=788  --- quiet
+}
+
+menuentry 'Start installer with speech synthesis' --hotkey=s {
+	linux	/install/gtk/vmlinuz speakup.synth=soft vga=788  --- quiet
+}
+EOF
+    cat > "$root/isolinux/install.cfg" <<'EOF'
+label install
+	menu label Start ^installer
+	menu label Start installer with ^speech synthesis
+EOF
 }
 
 # 1. run the way live-build does: cwd is binary/, hook called from the parent
@@ -58,6 +72,10 @@ grep -q 'NEXORA OS live' "$WORK/one/binary/boot/grub/grub.cfg" && ok=1 || ok=0
 check "grub.cfg now says NEXORA OS" "$ok"
 grep -q 'menu title NEXORA OS' "$WORK/one/binary/isolinux/menu.cfg" && ok=1 || ok=0
 check "isolinux/menu.cfg title renamed" "$ok"
+grep -q "menuentry 'Install NEXORA OS'" "$WORK/one/binary/boot/grub/install_start.cfg" && ok=1 || ok=0
+check "grub installer entry renamed" "$ok"
+grep -q 'menu label Install NEXORA OS$' "$WORK/one/binary/isolinux/install.cfg" && ok=1 || ok=0
+check "isolinux installer label renamed" "$ok"
 grep -q 'branded' "$WORK/one.log" && ok=1 || ok=0
 check "hook reports what it branded" "$ok"
 
