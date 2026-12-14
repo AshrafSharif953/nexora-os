@@ -31,6 +31,12 @@
 متجر التطبيقات · المساعد الذكي · Developer Studio · Data Lab · مستودع حزم نكسورا ·
 التحديثات الآلية · ترجمة عربية للمثبّت · حزم `.deb` خاصة بنكسورا.
 
+## سجل البناء
+
+| التشغيل | النتيجة |
+| --- | --- |
+| 1 (2026-12-14) | فشل عند تثبيت الحزم: `fonts-kacst` غير موجود في دبيان 13، و`live-installer-launcher` غير موجود في دبيان أصلًا. أُصلحا: حُذفت الأولى، واستُبدل الثاني بمُدخل «Install NEXORA OS» في قائمة الإقلاع |
+
 ## ما لم يُختبر بعد
 
 **الإقلاع الفعلي.** لا يوجد اختبار إقلاع آلي في CI بعد، ولم يُقلع الـ ISO على جهاز
@@ -68,6 +74,12 @@ Last updated: 2026-12-14. This file is the single source of truth for what works
 
 App store · AI assistant · Developer Studio · Data Lab · NEXORA package repository ·
 automatic updates · Arabic installer translation · NEXORA `.deb` packages.
+
+## Build log
+
+| run | result |
+| --- | --- |
+| 1 (2026-12-14) | Failed at the package install stage: `fonts-kacst` is not in Debian 13 and `live-installer-launcher` does not exist in Debian at all. Fixed: the first was dropped, the second was replaced by the "Install NEXORA OS" boot menu entry |
 
 ## Not yet tested
 

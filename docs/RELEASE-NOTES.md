@@ -19,8 +19,9 @@ The first buildable milestone. It produces a real hybrid ISO from a Debian 13
 - Applications: Firefox ESR, LibreOffice Writer and Calc, Thunar, Mousepad,
   Ristretto, Evince, File Roller, Galculator, terminal — plus NEXORA Welcome and
   NEXORA Security Check.
-- Installer: stock Debian installer plus `live-installer-launcher` ("Install
-  NEXORA OS" in the menu). Unbranded.
+- Installer: the stock Debian installer, reachable from the boot menu entry
+  "Install NEXORA OS". Unbranded, and there is no install icon inside the live
+  session in 0.1.0.
 - Security baseline: sysctl hardening file, `nexora-security-check` report.
 - Build: GitHub Actions workflow that builds the ISO in a `debian:trixie` container,
   verifies its contents, uploads it as an artifact and attaches it to the `nightly`

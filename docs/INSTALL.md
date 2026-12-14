@@ -33,7 +33,8 @@ sha256sum nexora-os-0.1.0-amd64.iso
 
 ## 5. ثبّت على القرص (اختياري)
 
-من قائمة التطبيقات: **تثبيت نكسورا على الجهاز**. يفتح مثبّت دبيان الرسمي.
+أعد الإقلاع من الفلاشة واختر **Install NEXORA OS** من قائمة الإقلاع. يفتح مثبّت
+دبيان الرسمي. (لا يوجد أيقونة تثبيت داخل الجلسة الحيّة في النسخة 0.1.0.)
 اقرأ كل خطوة قبل الضغط على «التالي»، خصوصًا خطوة تقسيم القرص.
 
 **تحذير:** المثبّت في هذه النسخة هو مثبّت دبيان كما هو، بواجهة إنجليزية/عربية
@@ -54,8 +55,9 @@ sha256sum nexora-os-0.1.0-amd64.iso
    The live user is `nexora`, no password.
 4. **Try it**: Arabic is the default locale; `Alt+Shift` switches the keyboard
    between Egyptian Arabic and US.
-5. **Install** (optional): "Install NEXORA OS" in the application menu starts the
-   stock Debian installer. It is not NEXORA-branded, and it does not enable disk
+5. **Install** (optional): reboot into the ISO and choose "Install NEXORA OS" in the
+   boot menu; that starts the stock Debian installer. There is no install icon
+   inside the live session in 0.1.0. It is not NEXORA-branded, and it does not enable disk
    encryption by default. 0.1.0 is a developer preview: do not install it over a
    machine you cannot rebuild.
 

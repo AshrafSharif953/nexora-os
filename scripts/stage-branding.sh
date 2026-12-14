@@ -77,13 +77,10 @@ install -m 0644 "$SRC/system-manager/nexora-welcome/nexora-welcome.desktop" "$IN
 install -m 0755 "$SRC/cybersecurity/nexora-security-check/nexora-security-check" "$INC/usr/local/bin/nexora-security-check"
 install -m 0644 "$SRC/cybersecurity/nexora-security-check/nexora-security-check.desktop" "$INC/usr/share/applications/nexora-security-check.desktop"
 
-# ---- installer package list (only when the ISO carries the Debian installer) ----
-if [ "$INSTALLER" = "live" ]; then
-    printf '%s\n' "live-installer-launcher" > "$BUILD/config/package-lists/nexora-installer.list.chroot"
-    install -m 0644 "$SRC/installer/nexora-install.desktop" "$INC/usr/share/applications/nexora-install.desktop"
-else
-    rm -f "$BUILD/config/package-lists/nexora-installer.list.chroot"
-    rm -f "$INC/usr/share/applications/nexora-install.desktop"
-fi
+# ---- installer ----
+# With NEXORA_INSTALLER=live, live-build adds the Debian installer to the ISO and
+# an "Install NEXORA OS" entry to the boot menu. There is no desktop install icon
+# in 0.1.0: Debian ships no in-session installer launcher package, and shipping a
+# button that opens nothing would be a mockup. See installer/README.md.
 
 echo "stage-branding: staged NEXORA ${VER} (${CODENAME}), installer=${INSTALLER}"

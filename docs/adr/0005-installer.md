@@ -13,8 +13,9 @@ dependency with its own partitioning module).
 ## Decision
 
 For 0.1.0, build with `--debian-installer live`: the ISO carries the real Debian
-installer, and `live-installer-launcher` puts "Install NEXORA OS" in the menu. The
-installer itself is unbranded.
+installer and a boot menu entry for it, renamed to "Install NEXORA OS" by the
+binary hook. The installer itself is unbranded, and there is no in-session install
+icon (Debian no longer ships an installer launcher package).
 
 ## Reasons
 

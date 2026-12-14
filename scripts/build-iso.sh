@@ -34,4 +34,13 @@ iso_name="nexora-os-${NEXORA_VERSION}-amd64.iso"
 mv "$iso_src" "dist/$iso_name"
 ( cd dist && sha256sum "$iso_name" > SHA256SUMS )
 
+if [ "$NEXORA_INSTALLER" = "live" ]; then
+    if [ -d build/binary/install ]; then
+        echo "installer: Debian installer present in the ISO (boot menu entry)"
+    else
+        echo "BUILD FAILED: installer mode is 'live' but build/binary/install is missing"
+        exit 1
+    fi
+fi
+
 bash scripts/verify-iso.sh "dist/$iso_name" build/binary/live/filesystem.squashfs
