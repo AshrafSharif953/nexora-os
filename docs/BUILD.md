@@ -50,10 +50,10 @@ sudo apt install live-build debootstrap apt-utils syslinux-common isolinux \
   xz-utils bzip2 ca-certificates file
 git clone https://github.com/AshrafSharif953/nexora-os
 cd nexora-os
-sudo NEXORA_VERSION=0.2.0 NEXORA_INSTALLER=live bash scripts/build-iso.sh
+sudo NEXORA_VERSION=0.3.0 NEXORA_INSTALLER=live bash scripts/build-iso.sh
 ```
 
-Result: `dist/nexora-os-0.2.0-amd64.iso` and `dist/SHA256SUMS`.
+Result: `dist/nexora-os-0.3.0-amd64.iso` and `dist/SHA256SUMS`.
 
 Expect 30–60 minutes and about 10 GB of disk. `xz` compression of the squashfs is
 the slow part; `NEXORA_COMPRESSION=zstd` would cut the time if you edit

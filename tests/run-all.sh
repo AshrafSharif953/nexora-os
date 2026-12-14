@@ -14,6 +14,8 @@ echo "== python3 tests/test-assistant-client.py"
 python3 tests/test-assistant-client.py || rc=1
 echo "== python3 tests/test-system-manager.py"
 python3 tests/test-system-manager.py || rc=1
+echo "== python3 tests/test-installer-branding.py"
+python3 tests/test-installer-branding.py || rc=1
 
 if [ "$rc" -eq 0 ]; then
     echo "== all local tests passed"

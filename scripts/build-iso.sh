@@ -56,6 +56,22 @@ if [ "$NEXORA_INSTALLER" = "live" ]; then
         echo "BUILD FAILED: installer mode is 'live' but build/binary/install is missing"
         exit 1
     fi
+
+    banner_size=$(stat -c%s themes/nexora-installer/nexora-banner.png)
+    listed=$(python3 scripts/brand-installer.py build/binary/install/gtk/initrd.gz --list \
+             | head -n1 | awk '{print $2}')
+    if [ "$listed" != "$banner_size" ]; then
+        echo "BUILD FAILED: the graphical installer initrd does not carry the NEXORA banner"
+        echo "  expected $banner_size bytes, found ${listed:-nothing}"
+        exit 1
+    fi
+    echo "installer: NEXORA banner inside the graphical installer initrd ($listed bytes)"
+
+    if ! grep -q "preseed/file=/cdrom/nexora-preseed.cfg" build/binary/isolinux/install.cfg; then
+        echo "BUILD FAILED: the installer entries do not reference the NEXORA preseed"
+        exit 1
+    fi
+    echo "installer: Arabic preseed wired into the install entries"
 fi
 
 bash scripts/verify-iso.sh "dist/$iso_name" build/binary/live/filesystem.squashfs

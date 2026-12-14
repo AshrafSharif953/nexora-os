@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Replace the installer banner inside a debian-installer initrd.
+
+The Debian installer's graphical front end shows usr/share/graphics/logo_debian.png
+as its banner. live-build ships Debian's own banner, which is why the installer looks
+like Debian. This script rewrites that file inside the initrd (and its dark variant)
+without rebuilding any udeb.
+
+The initrd is a gzip'd newc cpio archive. Rather than depend on cpio, the archive is
+parsed and rewritten here: every entry before the trailer is re-emitted with the same
+header bytes, and the original trailer plus everything after it (padding, further gzip
+members) is copied verbatim, so the result differs from the original only in the
+replaced entries.
+
+    brand-installer.py <initrd.gz> <banner.png>
+    brand-installer.py <initrd.gz> --list
+"""
+import gzip
+import io
+import os
+import sys
+
+MAGIC = b"070701"
+TRAILER = "TRAILER!!!"
+TARGETS = (
+    "usr/share/graphics/logo_debian.png",
+    "usr/share/graphics/logo_debian_dark.png",
+)
+
+
+def parse(data):
+    """Return (entries, tail).
+
+    entries: [(name, mode, header_bytes, body_bytes)] for everything before the
+    trailer. tail: the trailer entry and everything after it, untouched.
+    """
+    entries = []
+    pos = 0
+    while pos + 110 <= len(data):
+        if data[pos:pos + 6] != MAGIC:
+            raise ValueError("not a newc cpio archive at offset %d" % pos)
+        header = data[pos:pos + 110]
+        fields = [int(header[6 + i * 8:6 + (i + 1) * 8], 16) for i in range(13)]
+        mode, filesize, namesize = fields[1], fields[6], fields[11]
+        name_start = pos + 110
+        name = data[name_start:name_start + namesize - 1].decode("utf-8", "replace")
+        body_start = name_start + namesize
+        body_start += (4 - body_start % 4) % 4
+        body = data[body_start:body_start + filesize]
+        next_pos = body_start + filesize
+        next_pos += (4 - next_pos % 4) % 4
+        if name == TRAILER:
+            return entries, data[pos:]
+        entries.append((name, mode, header, body))
+        pos = next_pos
+    raise ValueError("archive ended without a TRAILER entry")
+
+
+def emit(entries, tail):
+    out = io.BytesIO()
+
+    def pad():
+        # newc pads names and bodies to a 4-byte boundary of the whole stream, and
+        # the 110-byte header is not a multiple of four, so the padding depends on
+        # the current offset, not only on the length of the field.
+        out.write(b"\x00" * ((4 - out.tell() % 4) % 4))
+
+    for name, mode, header, body in entries:
+        name_bytes = name.encode("utf-8") + b"\x00"
+        new_header = bytearray(header)
+        new_header[6 + 6 * 8:6 + 7 * 8] = b"%08X" % len(body)
+        new_header[6 + 11 * 8:6 + 12 * 8] = b"%08X" % len(name_bytes)
+        out.write(bytes(new_header))
+        out.write(name_bytes)
+        pad()
+        out.write(body)
+        pad()
+
+    return out.getvalue() + tail
+
+
+def main(argv):
+    if len(argv) < 2:
+        print("usage: brand-installer.py <initrd.gz> <banner.png>|--list", file=sys.stderr)
+        return 2
+    initrd = argv[1]
+    list_only = "--list" in argv
+    banner = None
+    for arg in argv[2:]:
+        if not arg.startswith("--"):
+            banner = arg
+
+    with open(initrd, "rb") as fh:
+        raw = fh.read()
+    data = gzip.decompress(raw)
+    entries, tail = parse(data)
+
+    if list_only:
+        for name, mode, _header, body in entries:
+            if name in TARGETS:
+                print("%s %d bytes" % (name, len(body)))
+        return 0
+
+    if not banner or not os.path.exists(banner):
+        print("brand-installer: banner image not found: %r" % banner, file=sys.stderr)
+        return 1
+    with open(banner, "rb") as fh:
+        image = fh.read()
+    if not image.startswith(b"\x89PNG"):
+        print("brand-installer: banner is not a PNG", file=sys.stderr)
+        return 1
+
+    replaced = 0
+    new_entries = []
+    for name, mode, header, body in entries:
+        if name in TARGETS:
+            body = image
+            replaced += 1
+        new_entries.append((name, mode, header, body))
+    if replaced == 0:
+        print("brand-installer: no banner entries found in %s" % initrd, file=sys.stderr)
+        return 1
+
+    new_data = emit(new_entries, tail)
+    out = gzip.compress(new_data, compresslevel=9, mtime=0)
+    with open(initrd, "wb") as fh:
+        fh.write(out)
+    print("brand-installer: %s: replaced %d banner image(s), %d -> %d bytes"
+          % (initrd, replaced, len(raw), len(out)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

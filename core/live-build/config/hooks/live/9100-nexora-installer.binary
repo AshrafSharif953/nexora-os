@@ -1,0 +1,71 @@
+#!/bin/sh
+# NEXORA OS - give the Debian installer NEXORA's identity.
+#
+# Runs in the binary stage (working directory: binary/) after live-build has put the
+# Debian installer on the ISO. Two things happen here:
+#
+#   1. The installer banner (usr/share/graphics/logo_debian.png inside the installer
+#      initrds) is replaced with the NEXORA banner. That is what the graphical
+#      installer shows at the top of every screen.
+#   2. A preseed file is dropped on the ISO and referenced from the installer boot
+#      entries, so the installer starts in Arabic, with an Egyptian keyboard and the
+#      Cairo timezone, and asks only the questions that are actually the user's
+#      (disk, user account, password).
+#
+# Everything else in the installer stays Debian's. See docs/adr/0006-installer-branding.md.
+set -eu
+
+if [ -d binary/install ]; then
+    ROOT=binary
+elif [ -d install ]; then
+    ROOT=.
+else
+    echo "NEXORA installer branding: no install/ directory, refusing to pass silently" >&2
+    exit 1
+fi
+
+HOOK_DIR=$(cd "$(dirname "$0")" && pwd)
+# tests run this hook against a fixture tree, so the repository root is overridable
+REPO="${NEXORA_REPO:-$(cd "$HOOK_DIR/../../../.." && pwd)}"
+BANNER="$REPO/themes/nexora-installer/nexora-banner.png"
+PRESEED="$REPO/installer/nexora-preseed.cfg"
+
+if [ ! -f "$BANNER" ]; then
+    echo "NEXORA installer branding: banner missing at $BANNER" >&2
+    exit 1
+fi
+if [ ! -f "$PRESEED" ]; then
+    echo "NEXORA installer branding: preseed missing at $PRESEED" >&2
+    exit 1
+fi
+
+# --- 1. banner inside both installer initrds -----------------------------
+branded=0
+for initrd in "$ROOT"/install/gtk/initrd.gz "$ROOT"/install/initrd.gz; do
+    [ -f "$initrd" ] || continue
+    python3 "$REPO/scripts/brand-installer.py" "$initrd" "$BANNER"
+    branded=$((branded + 1))
+done
+if [ "$branded" -eq 0 ]; then
+    echo "NEXORA installer branding: no installer initrd found" >&2
+    exit 1
+fi
+
+# --- 2. preseed on the ISO, referenced from the install entries -----------
+cp "$PRESEED" "$ROOT/nexora-preseed.cfg"
+for cfg in "$ROOT"/isolinux/install.cfg \
+           "$ROOT"/boot/grub/install.cfg \
+           "$ROOT"/boot/grub/install_start.cfg; do
+    [ -f "$cfg" ] || continue
+    # kernel parameters go before the "---" separator, d-i parameters after it
+    sed -i 's| -\{3\}| console=tty0 console=ttyS0,115200 ---|g' "$cfg"
+    sed -i 's|\(---[[:space:]]\)|\1preseed/file=/cdrom/nexora-preseed.cfg |g' "$cfg"
+    if grep -q 'preseed/file=/cdrom/nexora-preseed.cfg' "$cfg"; then
+        echo "NEXORA: preseed wired into $cfg"
+    else
+        echo "NEXORA installer branding: could not wire the preseed into $cfg" >&2
+        exit 1
+    fi
+done
+
+echo "NEXORA: installer branded ($branded initrd(s)), Arabic preseed in place"

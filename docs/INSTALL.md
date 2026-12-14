@@ -8,14 +8,14 @@
 تأكد من البصمة:
 
 ```bash
-sha256sum nexora-os-0.2.0-amd64.iso
+sha256sum nexora-os-0.3.0-amd64.iso
 ```
 
 قارنها بمحتوى ملف `SHA256SUMS`.
 
 ## 2. اكتبها على فلاشة (4 جيجا أو أكثر)
 
-- لينكس: `sudo dd if=nexora-os-0.2.0-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
+- لينكس: `sudo dd if=nexora-os-0.3.0-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync`
 - ويندوز: Rufus أو balenaEtcher، وضع ISO.
 - **تنبيه:** الأمر `dd` يمسح الفلاشة بالكامل. تأكد من اسم القرص.
 

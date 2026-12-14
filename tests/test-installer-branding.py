@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Test the installer branding: the banner rewrite and the hook that wires it in.
+
+Builds a synthetic debian-installer initrd (newc cpio, the same format the real one
+uses), runs the real hook against a fixture binary tree, and checks that:
+
+  * the banner inside the initrd is replaced with ours,
+  * the archive stays valid (gzip + cpio parse) after the rewrite,
+  * the preseed is copied onto the ISO and referenced from the install entries,
+  * the installer entries get a serial console so the boot test can watch them,
+  * the preseed file itself is well formed d-i preseed.
+
+No PIL, no network, no root.
+
+    python3 tests/test-installer-branding.py
+"""
+import base64
+import gzip
+import importlib.util
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SCRIPT = os.path.join(ROOT, "scripts", "brand-installer.py")
+HOOK = os.path.join(ROOT, "core", "live-build", "config", "hooks", "live",
+                    "9100-nexora-installer.binary")
+PRESEED = os.path.join(ROOT, "installer", "nexora-preseed.cfg")
+
+# a valid 1x1 PNG, so the test does not need Pillow
+PNG = base64.b64decode(
+    b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+)
+
+failures = []
+
+
+def check(name, condition, detail=""):
+    if condition:
+        print("ok:   %s" % name)
+    else:
+        print("FAIL: %s %s" % (name, detail))
+        failures.append(name)
+
+
+def load_module():
+    spec = importlib.util.spec_from_file_location("brand_installer", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def make_initrd(path, mod):
+    entries = [
+        (".", 0o40755, _header("."), b""),
+        ("usr", 0o40755, _header("usr"), b""),
+        ("usr/share", 0o40755, _header("usr/share"), b""),
+        ("usr/share/graphics", 0o40755, _header("usr/share/graphics"), b""),
+        ("usr/share/graphics/logo_debian.png", 0o100644,
+         _header("usr/share/graphics/logo_debian.png"), b"X" * 32506),
+        ("usr/share/graphics/logo_debian_dark.png", 0o100644,
+         _header("usr/share/graphics/logo_debian_dark.png"), b"X" * 32506),
+        ("usr/bin/installer", 0o100755, _header("usr/bin/installer"), b"\x7fELF" + b"y" * 200),
+    ]
+    tail = _trailer()
+    data = mod.emit(entries, tail)
+    with open(path, "wb") as fh:
+        fh.write(gzip.compress(data, compresslevel=6))
+
+
+def _header(name):
+    """A newc header: every field is ASCII hex, as the format requires."""
+    h = bytearray(b"070701" + b"0" * (8 * 13))
+    h[6 + 1 * 8:6 + 2 * 8] = b"%08X" % 0o100644           # mode
+    h[6 + 6 * 8:6 + 7 * 8] = b"%08X" % 0                  # filesize
+    h[6 + 11 * 8:6 + 12 * 8] = b"%08X" % (len(name) + 1)  # namesize
+    return bytes(h)
+
+
+def _trailer():
+    name = b"TRAILER!!!\x00"
+    h = bytearray(b"070701" + b"0" * (8 * 13))
+    h[6 + 6 * 8:6 + 7 * 8] = b"%08X" % 0
+    h[6 + 11 * 8:6 + 12 * 8] = b"%08X" % len(name)
+    body = bytes(h) + name
+    body += b"\x00" * ((4 - len(body) % 4) % 4)
+    return body + b"\x00" * 512
+
+
+def run(cmd, cwd=None, env=None):
+    proc = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=env, timeout=300)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def main():
+    mod = load_module()
+    work = tempfile.mkdtemp(prefix="nexora-installer-test-")
+    try:
+        initrd = os.path.join(work, "initrd.gz")
+        make_initrd(initrd, mod)
+        banner = os.path.join(work, "banner.png")
+        with open(banner, "wb") as fh:
+            fh.write(PNG)
+
+        rc, out = run([sys.executable, SCRIPT, initrd, "--list"])
+        check("--list finds both banner entries",
+              rc == 0 and out.count("logo_debian") == 2, out.strip())
+
+        before = os.path.getsize(initrd)
+        rc, out = run([sys.executable, SCRIPT, initrd, banner])
+        check("replace reports two images", rc == 0 and "replaced 2 banner" in out, out.strip())
+        check("initrd size changed", os.path.getsize(initrd) != before)
+
+        rc, out = run([sys.executable, SCRIPT, initrd, "--list"])
+        sizes = [line.split()[-2] for line in out.strip().splitlines()]
+        check("banner entries now hold our image",
+              sizes == [str(len(PNG)), str(len(PNG))], str(sizes))
+
+        data = gzip.decompress(open(initrd, "rb").read())
+        entries, tail = mod.parse(data)
+        check("rewritten archive still parses", len(entries) == 7, str(len(entries)))
+        check("other files are untouched",
+              entries[6][3] == b"\x7fELF" + b"y" * 200, repr(entries[6][3][:8]))
+
+        # the hook, against a fixture binary tree
+        tree = os.path.join(work, "build")
+        os.makedirs(os.path.join(tree, "install", "gtk"))
+        os.makedirs(os.path.join(tree, "isolinux"))
+        os.makedirs(os.path.join(tree, "boot", "grub"))
+        shutil.copy(initrd, os.path.join(tree, "install", "gtk", "initrd.gz"))
+        with open(os.path.join(tree, "isolinux", "install.cfg"), "w") as fh:
+            fh.write("label install\n\tmenu label Install NEXORA OS\n"
+                     "\tlinux /install/gtk/vmlinuz vga=788  --- quiet\n")
+        with open(os.path.join(tree, "boot", "grub", "install_start.cfg"), "w") as fh:
+            fh.write("menuentry 'Install NEXORA OS' {\n"
+                     "\tlinux\t/install/gtk/vmlinuz vga=788  --- quiet\n}\n")
+
+        env = dict(os.environ, NEXORA_REPO=ROOT)
+        # the hook expects to run with the binary tree as its working directory
+        os.makedirs(os.path.join(work, "cwd", "binary"), exist_ok=True)
+        for name in ("install", "isolinux", "boot"):
+            target = os.path.join(work, "cwd", "binary", name)
+            if not os.path.exists(target):
+                shutil.copytree(os.path.join(tree, name), target)
+        rc, out = run(["bash", HOOK], cwd=os.path.join(work, "cwd"), env=env)
+        check("hook exits 0", rc == 0, out.strip()[-400:])
+
+        binary = os.path.join(work, "cwd", "binary")
+        rc2, out2 = run([sys.executable, SCRIPT, os.path.join(binary, "install", "gtk", "initrd.gz"),
+                         "--list"])
+        check("hook replaced the banner inside the installer initrd",
+              str(len(PNG)) in out2, out2.strip())
+
+        preseed_on_iso = os.path.join(binary, "nexora-preseed.cfg")
+        check("hook copied the preseed onto the ISO", os.path.exists(preseed_on_iso))
+
+        isolinux = open(os.path.join(binary, "isolinux", "install.cfg")).read()
+        check("install entry references the preseed",
+              "preseed/file=/cdrom/nexora-preseed.cfg" in isolinux, isolinux)
+        check("install entry keeps the serial console for the boot test",
+              "console=ttyS0,115200" in isolinux, isolinux)
+
+        grub = open(os.path.join(binary, "boot", "grub", "install_start.cfg")).read()
+        check("grub install entry references the preseed",
+              "preseed/file=/cdrom/nexora-preseed.cfg" in grub, grub)
+
+        # the preseed file itself
+        good = True
+        for line in open(PRESEED, encoding="utf-8"):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split()
+            if len(parts) < 3 or parts[0] != "d-i" or parts[2] not in (
+                    "string", "boolean", "multiselect", "select", "note", "password"):
+                print("FAIL: bad preseed line: %r" % line)
+                good = False
+        check("preseed lines are well formed", good)
+        preseed_text = open(PRESEED, encoding="utf-8").read()
+        for needle in ("language string ar", "locale string ar_EG.UTF-8",
+                       "xkb-keymap select eg", "time/zone string Africa/Cairo"):
+            check("preseed sets %s" % needle.split()[0], needle in preseed_text)
+        check("preseed does not preseed a password",
+              "passwd/user-password" not in preseed_text)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+    if failures:
+        print("test-installer-branding: FAILED (%d)" % len(failures))
+        return 1
+    print("test-installer-branding: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

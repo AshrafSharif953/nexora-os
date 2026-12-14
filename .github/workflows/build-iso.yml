@@ -19,8 +19,8 @@ permissions:
   contents: write
 
 env:
-  NEXORA_VERSION: "0.2.0"
-  NEXORA_CODENAME: "shorouk"
+  NEXORA_VERSION: "0.3.0"
+  NEXORA_CODENAME: "nur"
 
 jobs:
   build:
@@ -51,7 +51,7 @@ jobs:
               export DEBIAN_FRONTEND=noninteractive
               apt-get update
               apt-get install -y --no-install-recommends \
-                live-build debootstrap apt-utils \
+                live-build debootstrap apt-utils python3-minimal \
                 syslinux-common isolinux syslinux-efi grub-pc-bin grub-efi-amd64-bin \
                 mtools dosfstools squashfs-tools xz-utils bzip2 \
                 ca-certificates file
@@ -73,17 +73,75 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  boot-test:
+    name: Boot the ISO in QEMU
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the ISO
+        uses: actions/download-artifact@v4
+        with:
+          name: nexora-os-${{ env.NEXORA_VERSION }}-amd64
+          path: dist
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+          qemu-system-x86_64 --version
+          if [ -w /dev/kvm ]; then echo "kvm: available"; else echo "kvm: not available, the guest will be emulated"; fi
+
+      - name: Boot the ISO and screenshot the desktop and the installer
+        run: |
+          ls -l dist/
+          bash scripts/ci-boot-test.sh dist/nexora-os-${{ env.NEXORA_VERSION }}-amd64.iso dist/boot-evidence
+
+      - name: Upload boot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-os-boot-evidence
+          path: dist/boot-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  publish:
+    name: Publish the nightly release
+    needs: boot-test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download the ISO
+        uses: actions/download-artifact@v4
+        with:
+          name: nexora-os-${{ env.NEXORA_VERSION }}-amd64
+          path: dist
+
+      - name: Download the boot screenshots
+        uses: actions/download-artifact@v4
+        with:
+          name: nexora-os-boot-evidence
+          path: dist/boot-evidence
+
       - name: Publish rolling nightly release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           gh release view nightly >/dev/null 2>&1 || \
             gh release create nightly --prerelease \
               --title "NEXORA OS nightly" \
-              --notes "Automatic build from the main branch. Download the ISO below; verify it with SHA256SUMS."
+              --notes "Automatic build from the main branch. This ISO booted in QEMU before it was published: the screenshots are attached. Verify the download with SHA256SUMS."
           # Keep exactly one ISO in the release: drop assets from older versions so
           # nobody downloads last week's image by mistake.
           gh release view nightly --json assets \
             -q '.assets[] | select(.name|endswith(".iso")) | .name' \
             | while read -r asset; do gh release delete-asset nightly "$asset" -y; done
           gh release upload nightly dist/*.iso dist/SHA256SUMS --clobber
+          for shot in dist/boot-evidence/*.png; do
+            [ -f "$shot" ] || continue
+            gh release upload nightly "$shot" --clobber
+          done
