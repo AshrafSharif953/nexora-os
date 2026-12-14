@@ -38,7 +38,7 @@
 
 | # | العيب | الخطورة | الحالة في 0.2.0 |
 | --- | --- | --- | --- |
-| 1 | قائمة الإقلاع تقول «Live system (amd64)» لا «NEXORA OS». السبب: الخطاف كان في `config/binary_local-hooks/` وlive-build 3 لا يقرأ هذا المسار (السجل يُظهر `lb binary_hooks` بلا أي خطاف نُفِّذ) | عالية | **أُصلح**: نُقل إلى `config/hooks/live/9000-nexora-boot-branding.binary` (هذا هو المسار الذي يقرأه live-build فعلًا، والسجل أظهر أن المحاولتين السابقتين لم تُنفَّذا)، والبناء يفشل الآن إن لم تتغيّر التسمية |
+| 1 | قائمة الإقلاع تقول «Live system (amd64)» لا «NEXORA OS». السبب: الخطاف كان في `config/binary_local-hooks/` وlive-build 3 لا يقرأ هذا المسار | عالية | **أُصلح ومُتحقَّق منه في ISO منشور**: الخطاف الآن في `config/hooks/live/9000-nexora-boot-branding.binary`، والبناء يفشل إن لم تتغيّر التسمية، وقرأت التسميات من داخل الـISO بعد تنزيله |
 | 2 | `.disk/info` يقول «Debian GNU/Linux 0.1.0 "Trixie"» (اسم وحدة التخزين نفسها `NEXORA_OS`، لكن هذا الملف يظهر في أدوات قراءة الأقراص) | منخفضة | مسجّل، لم يُصلح |
 | 3 | لا أحد أقلع الـISO، ولا اختبار إقلاع في CI | عالية | مسجّل، خارج نطاق هذه الجولة |
 | 4 | زخرفة النوافذ (xfwm4) ثيمها «Default» لأن لا ملفات ثيم xfwm4 في المستودع | متوسطة | مسجّل، لم يُصلح |
@@ -59,7 +59,7 @@
 | 3 (2026-12-14) | نجح بالكامل: 2,103,607,296 بايت، sha256 `738b7405…` |
 | 4 (0.2.0) | فشل عند حارس قائمة الإقلاع: الخطاف لم يُنفَّذ بعد (كان في مسار لا يقرأه live-build). الحارس منع شحن ISO ثانٍ بهوية دبيان |
 | 5 (0.2.0) | نجح: 2,105,671,680 بايت، sha256 `8d792e59…`، وقائمة الإقلاع صارت «NEXORA OS (live)» في isolinux و«NEXORA OS live» في GRUB. بقيت مُدخلات المثبّت تقول «Start installer» فأُصلحت |
-| 6 (0.2.0) | انظر آخر تحديث أدناه |
+| 6 (0.2.0) | **نجح**: 2,105,671,680 بايت، sha256 `d3ef750d60fd879bd8042f6993f4c81e03619352683bb7a66256eedad1576357`. تحقّقت من الـISO المنشور بنفسي: «NEXORA OS (live)» في isolinux و«NEXORA OS live» في GRUB و«Install NEXORA OS» في قائمة التثبيت. بقي مُدخل واحد «Start installer with speech synthesis» — أُصلح في `main` بعد البناء وسيظهر في البناء القادم |
 
 ## ما لم يُختبر بعد
 
@@ -110,7 +110,7 @@ matches), read its contents (`isolinux/live.cfg`, `boot/grub/grub.cfg`, `.disk/i
 
 | # | Defect | Severity | State in 0.2.0 |
 | --- | --- | --- | --- |
-| 1 | The boot menu said "Live system (amd64)", not "NEXORA OS". Cause: the hook lived in `config/binary_local-hooks/`, which live-build 3 does not scan (the log shows `lb binary_hooks` running with no hook executed) | high | **Fixed**: moved to `config/hooks/live/9000-nexora-boot-branding.binary`, which is the path live-build actually executes (the log proved both earlier locations were never run); the build now fails if the label does not change |
+| 1 | The boot menu said "Live system (amd64)", not "NEXORA OS". Cause: the hook lived in `config/binary_local-hooks/`, which live-build 3 does not scan | high | **Fixed and verified in a published ISO**: the hook now lives at `config/hooks/live/9000-nexora-boot-branding.binary`, the build fails if the labels do not change, and I read the labels back out of the downloaded image |
 | 2 | `.disk/info` says "Debian GNU/Linux 0.1.0 \"Trixie\"" (the volume label itself is `NEXORA_OS`) | low | Recorded, not fixed |
 | 3 | Nobody has booted the ISO, and CI does not boot it | high | Recorded, out of scope this round |
 | 4 | Window decorations are the xfwm4 "Default" theme: no xfwm4 theme assets ship | medium | Recorded, not fixed |
@@ -131,7 +131,7 @@ matches), read its contents (`isolinux/live.cfg`, `boot/grub/grub.cfg`, `.disk/i
 | 3 (2026-12-14) | Full success: 2,103,607,296 bytes, sha256 `738b7405…` |
 | 4 (0.2.0) | Failed at the boot-menu guard: the hook had still never been executed (wrong path). The guard prevented a second Debian-branded ISO from shipping |
 | 5 (0.2.0) | Succeeded: 2,105,671,680 bytes, sha256 `8d792e59…`, and the menu now reads "NEXORA OS (live)" in isolinux and "NEXORA OS live" in GRUB. The installer entries still said "Start installer", so that was fixed |
-| 6 (0.2.0) | See the latest entry below |
+| 6 (0.2.0) | **Succeeded**: 2,105,671,680 bytes, sha256 `d3ef750d60fd879bd8042f6993f4c81e03619352683bb7a66256eedad1576357`. I checked the published ISO myself: "NEXORA OS (live)" in isolinux, "NEXORA OS live" in GRUB, "Install NEXORA OS" in the installer menu. One isolinux label still reads "Start installer with speech synthesis"; the pattern is fixed in main and lands in the next build |
 
 ## Not yet tested
 

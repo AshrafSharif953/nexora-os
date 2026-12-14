@@ -42,7 +42,7 @@ for f in "$ROOT"/isolinux/isolinux.cfg \
         -e "s/menuentry 'Start installer with speech synthesis'/menuentry 'Install NEXORA OS (speech synthesis)'/g" \
         -e "s/menuentry 'Start installer'/menuentry 'Install NEXORA OS'/g" \
         -e "s/menuentry 'Install'/menuentry 'Install NEXORA OS'/g" \
-        -e 's/menu label Start \^installer with \^speech synthesis/menu label Install NEXORA OS (speech synthesis)/g' \
+        -e 's/menu label Start installer with \^speech synthesis/menu label Install NEXORA OS (speech synthesis)/g' \
         -e 's/menu label Start \^installer/menu label Install NEXORA OS/g' \
         "$f"
     if [ "$before" != "$(cat "$f")" ]; then

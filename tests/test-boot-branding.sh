@@ -76,6 +76,8 @@ grep -q "menuentry 'Install NEXORA OS'" "$WORK/one/binary/boot/grub/install_star
 check "grub installer entry renamed" "$ok"
 grep -q 'menu label Install NEXORA OS$' "$WORK/one/binary/isolinux/install.cfg" && ok=1 || ok=0
 check "isolinux installer label renamed" "$ok"
+grep -q 'menu label Install NEXORA OS (speech synthesis)' "$WORK/one/binary/isolinux/install.cfg" && ok=1 || ok=0
+check "isolinux speech-synthesis installer label renamed" "$ok"
 grep -q 'branded' "$WORK/one.log" && ok=1 || ok=0
 check "hook reports what it branded" "$ok"
 

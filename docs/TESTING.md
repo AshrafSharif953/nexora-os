@@ -8,20 +8,20 @@ tests). Nothing in this file is a plan; results are what the commands printed.
 bash tests/run-all.sh
 ```
 
-Last run: **70 checks, 0 failures, exit 0.**
+Last run: **71 checks, 0 failures, exit 0.**
 
 | test | what it proves | result |
 | --- | --- | --- |
 | `tests/check-repo.sh` | the repository still has the structure the project promises, every script parses, every hook is executable, package lists are named `*.list.chroot` | OK |
 | `tests/test-config.sh` | every XFCE/lightdm XML file parses, every `.desktop` has `Type`/`Name`/`Exec`, every branding asset the configs reference exists | OK |
 | `tests/test-apps.sh` | both original applications compile, and `nexora-security-check` produces a real report on the host (exit 0 or 1, never a traceback) | OK |
-| `tests/test-boot-branding.sh` | the binary-stage hook rewrites the real menu files live-build generates (live entries, menu title, and the installer entries in both GRUB and isolinux), fails when it changes nothing, works from either working directory, and errors when there is no tree | OK, 11 checks |
+| `tests/test-boot-branding.sh` | the binary-stage hook rewrites the real menu files live-build generates (live entries, menu title, and the installer entries in both GRUB and isolinux), fails when it changes nothing, works from either working directory, and errors when there is no tree | OK, 12 checks |
 | `tests/test-assistant-client.py` | the assistant's provider client and its history/context layer, against a fake Ollama and a fake OpenAI-compatible server | OK, 23 checks |
 | `tests/test-system-manager.py` | the system manager's data collection on the real host, its privilege policy, and the privileged helper's argument validation | OK, 25 checks |
 
 ## What each test actually does
 
-### `test-boot-branding.sh` (11 checks)
+### `test-boot-branding.sh` (12 checks)
 
 Builds a throwaway tree with the exact file shapes live-build writes
 (`isolinux/live.cfg` with `menu label ^Live system (amd64)`, `isolinux/menu.cfg`
