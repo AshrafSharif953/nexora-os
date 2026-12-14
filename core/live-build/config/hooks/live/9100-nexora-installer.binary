@@ -51,6 +51,10 @@ if [ ! -f "$gtk_initrd" ]; then
     exit 1
 fi
 python3 "$REPO/scripts/brand-installer.py" "$gtk_initrd" "$BANNER"
+# The preseed has to live inside the initrd. d-i reads preseed/file= before the CD is
+# mounted, so a preseed on the ISO root is never read: run 9's installer screenshot showed
+# the language question with English selected, which is what that failure looks like.
+python3 "$REPO/scripts/brand-installer.py" "$gtk_initrd" --preseed "$PRESEED"
 branded=1
 if [ -f "$text_initrd" ]; then
     if python3 "$REPO/scripts/brand-installer.py" "$text_initrd" --list | grep -q logo_debian; then
@@ -69,8 +73,8 @@ for cfg in "$ROOT"/isolinux/install.cfg \
     [ -f "$cfg" ] || continue
     # kernel parameters go before the "---" separator, d-i parameters after it
     sed -i 's| -\{3\}| console=tty0 console=ttyS0,115200 ---|g' "$cfg"
-    sed -i 's|\(---[[:space:]]\)|\1preseed/file=/cdrom/nexora-preseed.cfg |g' "$cfg"
-    if grep -q 'preseed/file=/cdrom/nexora-preseed.cfg' "$cfg"; then
+    sed -i 's|\(---[[:space:]]\)|\1preseed/file=/preseed.cfg |g' "$cfg"
+    if grep -q 'preseed/file=/preseed.cfg' "$cfg"; then
         echo "NEXORA: preseed wired into $cfg"
     else
         echo "NEXORA installer branding: could not wire the preseed into $cfg" >&2

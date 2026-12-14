@@ -177,18 +177,26 @@ def main():
         text_after = open(os.path.join(binary, "install", "initrd.gz"), "rb").read()
         check("an initrd with no banner is left untouched", text_before == text_after)
 
+        # the preseed has to be inside the initrd: d-i reads preseed/file= before it
+        # mounts the CD, so a copy on the ISO root would never be read
+        rc3, out3 = run([sys.executable, SCRIPT, os.path.join(binary, "install", "gtk", "initrd.gz"),
+                         "--list"])
+        preseed_bytes = os.path.getsize(PRESEED)
+        check("hook put the preseed inside the installer initrd",
+              "preseed.cfg %d bytes" % preseed_bytes in out3, out3.strip())
+
         preseed_on_iso = os.path.join(binary, "nexora-preseed.cfg")
         check("hook copied the preseed onto the ISO", os.path.exists(preseed_on_iso))
 
         isolinux = open(os.path.join(binary, "isolinux", "install.cfg")).read()
         check("install entry references the preseed",
-              "preseed/file=/cdrom/nexora-preseed.cfg" in isolinux, isolinux)
+              "preseed/file=/preseed.cfg" in isolinux, isolinux)
         check("install entry keeps the serial console for the boot test",
               "console=ttyS0,115200" in isolinux, isolinux)
 
         grub = open(os.path.join(binary, "boot", "grub", "install_start.cfg")).read()
         check("grub install entry references the preseed",
-              "preseed/file=/cdrom/nexora-preseed.cfg" in grub, grub)
+              "preseed/file=/preseed.cfg" in grub, grub)
 
         # the preseed file itself
         good = True

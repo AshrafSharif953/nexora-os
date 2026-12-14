@@ -13,6 +13,7 @@ members) is copied verbatim, so the result differs from the original only in the
 replaced entries.
 
     brand-installer.py <initrd.gz> <banner.png>
+    brand-installer.py <initrd.gz> --preseed <preseed.cfg>
     brand-installer.py <initrd.gz> --list
 """
 import gzip
@@ -26,6 +27,7 @@ TARGETS = (
     "usr/share/graphics/logo_debian.png",
     "usr/share/graphics/logo_debian_dark.png",
 )
+PRESEED_NAME = "preseed.cfg"
 
 
 def parse(data):
@@ -79,6 +81,16 @@ def emit(entries, tail):
     return out.getvalue() + tail
 
 
+def make_entry(name, body, mode=0o100644):
+    """A new newc entry for a file that is not in the archive yet."""
+    namesize = len(name.encode("utf-8")) + 1
+    header = bytearray(b"070701" + b"0" * (8 * 13))
+    fields = (0, mode, 0, 0, 1, 0, len(body), 0, 0, 0, 0, namesize, 0)
+    for i, value in enumerate(fields):
+        header[6 + i * 8:6 + (i + 1) * 8] = b"%08X" % value
+    return (name, mode, bytes(header), body)
+
+
 def main(argv):
     if len(argv) < 2:
         print("usage: brand-installer.py <initrd.gz> <banner.png>|--list", file=sys.stderr)
@@ -86,8 +98,12 @@ def main(argv):
     initrd = argv[1]
     list_only = "--list" in argv
     banner = None
-    for arg in argv[2:]:
-        if not arg.startswith("--"):
+    preseed = None
+    args = argv[2:]
+    for i, arg in enumerate(args):
+        if arg == "--preseed":
+            preseed = args[i + 1] if i + 1 < len(args) else None
+        elif not arg.startswith("--"):
             banner = arg
 
     with open(initrd, "rb") as fh:
@@ -97,8 +113,33 @@ def main(argv):
 
     if list_only:
         for name, mode, _header, body in entries:
-            if name in TARGETS:
+            if name in TARGETS or name == PRESEED_NAME:
                 print("%s %d bytes" % (name, len(body)))
+        return 0
+
+    if preseed:
+        # The preseed has to be inside the initrd: d-i reads preseed/file= at startup,
+        # before the CD is mounted, so a preseed sitting on the ISO root is never read and
+        # the installer falls back to asking every question from the beginning.
+        if not os.path.exists(preseed):
+            print("brand-installer: preseed not found: %r" % preseed, file=sys.stderr)
+            return 1
+        with open(preseed, "rb") as fh:
+            body = fh.read()
+        found = False
+        new_entries = []
+        for name, mode, header, old_body in entries:
+            if name == PRESEED_NAME:
+                old_body = body
+                found = True
+            new_entries.append((name, mode, header, old_body))
+        if not found:
+            new_entries.append(make_entry(PRESEED_NAME, body))
+        out = gzip.compress(emit(new_entries, tail), compresslevel=9, mtime=0)
+        with open(initrd, "wb") as fh:
+            fh.write(out)
+        print("brand-installer: %s: %s %d bytes of preseed, %d -> %d bytes"
+              % (initrd, "replaced" if found else "added", len(body), len(raw), len(out)))
         return 0
 
     if not banner or not os.path.exists(banner):

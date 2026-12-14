@@ -32,10 +32,13 @@ putting NEXORA's identity on the installer that ships inside it.
   rewrites the `newc` cpio directly, so the build needs no `cpio` binary, and the build
   fails if the rewrite does not apply. The text installer's initrd has no banner image,
   so it is left untouched rather than treated as a failure.
-- **The installer starts in Arabic.** `installer/nexora-preseed.cfg` is copied onto the
-  ISO and referenced from every install entry: `ar_EG.UTF-8`, Arabic language, the
-  Egyptian `eg` keyboard, Africa/Cairo, and no preseeded password (the installer still
-  asks the user to create one).
+- **The installer starts in Arabic.** `installer/nexora-preseed.cfg` is injected inside the
+  installer's initrd and referenced from every install entry as `preseed/file=/preseed.cfg`:
+  `ar_EG.UTF-8`, Arabic language, the Egyptian `eg` keyboard, Africa/Cairo, and no preseeded
+  password (the installer still asks the user to create one). It has to be inside the
+  initrd: d-i reads that parameter before it mounts the CD, so a preseed sitting on the ISO
+  root is never read, which is why the first attempt opened on "Select a language" in
+  English while the NEXORA banner was already correct.
 - **Why branding Debian's installer instead of Calamares:** `docs/adr/0006`. The image
   has about 42 MB of headroom under GitHub's 2 GiB release limit; Calamares plus its Qt
   and KPMcore dependencies does not fit, and swapping the installer would replace the
@@ -51,8 +54,8 @@ putting NEXORA's identity on the installer that ships inside it.
 
 ### Tests
 
-`bash tests/run-all.sh`: **92 checks, 0 failures**. New:
-`tests/test-installer-branding.py`, 19 checks, and two new checks in `test-boot-branding.sh` covering the initrd rewrite (including
+`bash tests/run-all.sh`: **93 checks, 0 failures**. New:
+`tests/test-installer-branding.py`, 20 checks, and two new checks in `test-boot-branding.sh` covering the initrd rewrite (including
 that the archive still parses and other files are untouched) and the preseed wiring in
 both menu trees.
 

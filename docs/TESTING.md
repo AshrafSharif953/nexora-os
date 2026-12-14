@@ -8,7 +8,7 @@ tests). Nothing in this file is a plan; results are what the commands printed.
 bash tests/run-all.sh
 ```
 
-Last run: **92 checks, 0 failures, exit 0.**
+Last run: **93 checks, 0 failures, exit 0.**
 
 | test | what it proves | result |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Last run: **92 checks, 0 failures, exit 0.**
 | `tests/test-boot-branding.sh` | the binary-stage hook rewrites the real menu files live-build generates (live entries, menu title, and the installer entries in both GRUB and isolinux), fails when it changes nothing, works from either working directory, and errors when there is no tree | OK, 14 checks |
 | `tests/test-assistant-client.py` | the assistant's provider client and its history/context layer, against a fake Ollama and a fake OpenAI-compatible server | OK, 23 checks |
 | `tests/test-system-manager.py` | the system manager's data collection on the real host, its privilege policy, and the privileged helper's argument validation | OK, 25 checks |
-| `tests/test-installer-branding.py` | the installer initrd is rewritten in place and stays a valid archive, the banner really is NEXORA's, and the preseed reaches both menu trees | OK, 19 checks |
+| `tests/test-installer-branding.py` | the installer initrd is rewritten in place and stays a valid archive, the banner really is NEXORA's, and the preseed reaches both menu trees | OK, 20 checks |
 
 ## What each test actually does
 
@@ -73,7 +73,7 @@ Starts a real HTTP server in-process that behaves like Ollama (`/api/tags`,
   `../../etc/passwd`, and `upgrade --force`;
 - the helper refuses to act as a non-root user (exit 3).
 
-### `test-installer-branding.py` (19 checks)
+### `test-installer-branding.py` (20 checks)
 
 Builds a small installer initrd in the real `newc` format, with the two banner
 entries the Debian installer ships (`usr/share/graphics/logo_debian.png` and
@@ -87,6 +87,9 @@ tree the way live-build does:
   mode that matters: a corrupt initrd means the installer does not start at all);
 - the hook exits 0, replaced the banner inside the initrd it found, and copied
   `nexora-preseed.cfg` onto the ISO root;
+- the preseed is injected inside the initrd itself, not only copied onto the ISO
+  root: d-i reads `preseed/file=` before it mounts the CD, so the root copy alone is
+  never read (run 9's installer screenshot showed exactly that);
 - the isolinux and GRUB install entries both reference the preseed, and keep
   `console=tty0 console=ttyS0,115200` so the boot test can watch them;
 - the preseed is well formed and sets language, locale, keyboard and time zone,
