@@ -22,7 +22,7 @@
 
 | المكوّن | الحالة |
 | --- | --- |
-| المُثبِّت | هوية نكسورا (شعار + عربية + لوحة + توقيت) على مثبّت دبيان نفسه. القرار في `docs/adr/0006`. النصوص العربية تأتي من ترجمة دبيان الرسمية، لا نصوص نكسورا الخاصة |
+| المُثبِّت | شعار نكسورا مُتحقَّق منه داخل initrd الـISO المنشور، و`preseed.cfg` داخله أيضًا. لكن آخر اختبار إقلاع شغّل المقدّمة النصّية وسأل عن اللغة بالإنجليزية، فالعربية على الشاشة **غير مُثبتة**. القرار في `docs/adr/0006` |
 | مركز الأمان | سطر أوامر للقراءة فقط؛ لا واجهة رسومية ولا إصلاح تلقائي |
 | التقوية الأمنية | بعض قيم sysctl؛ لا جدار ناري ولا AppArmor في وضع الحظر |
 | إجراءات مدير النظام | تُنفَّذ عبر `pkexec` والمساعد المُميّز؛ لم تُجرَّب في بيئة polkit حقيقية بعد |
@@ -45,6 +45,7 @@
 | 10 | الهامش تحت سقف 2 جيجابايت ضيّق (‏41.8 ميجابايت في 0.2.0)؛ أي إضافة كبيرة تحتاج حذف غيرها | قيد | مسجّل، والبناء يفشل عند تجاوز السقف |
 | 11 | واجهات GTK لا يختبرها أي اختبار آلي؛ صورة الإقلاع تُثبت أنها تُرسم، لا أنها تعمل | بنيوية | مسجّل |
 | 12 | اختبار الإقلاع يعمل داخل QEMU على الـrunner، وقد يعمل بمحاكاة كاملة بلا `/dev/kvm`؛ عندها يكون أبطأ بكثير وقد يصل للحد الزمني | متوسطة | مُقاس: التشغيل 8 طبع `accelerator: tcg (no /dev/kvm ...)`، والحد 20 دقيقة. النتيجة تُسجَّل ولا تمنع النشر |
+| 13 | المثبّت الرسومي رجع للمقدّمة النصّية في اختبار الإقلاع (`Framebuffer not available`)، وأول شاشة فيه ما زالت «Select a language» بالإنجليزية رغم أن `preseed.cfg` موجود داخل الـinitrd | عالية | مسجّل، يحتاج جولة قادمة |
 
 ## سجل البناء
 
@@ -99,7 +100,7 @@ Last updated: 2026-12-14. This file is the single source of truth.
 
 | Component | State |
 | --- | --- |
-| Installer | NEXORA identity (banner, Arabic, keyboard, time zone) on Debian's own installer. Decision in `docs/adr/0006`. The Arabic strings are Debian's own translations, not NEXORA's copy |
+| Installer | The NEXORA banner is verified inside the published ISO's initrd, and so is `preseed.cfg`. But the last boot test ran the text frontend and asked for the language in English, so Arabic on screen is **not proven**. Decision in `docs/adr/0006` |
 | Security centre | Command line, read-only. No GUI, no automatic remediation |
 | Hardening | A few sysctl values; no firewall profile, AppArmor not enforcing |
 | System manager actions | Run through `pkexec` and a small privileged helper; not exercised in a real polkit session yet |
@@ -122,6 +123,7 @@ updates · NEXORA `.deb` packages.
 | 10 | Headroom under the 2 GiB cap is thin (41.8 MB at 0.2.0): any large addition needs something removed | constraint | Recorded; the build fails when the cap is crossed |
 | 11 | No automated test exercises a GTK interface; the boot screenshot shows it renders, not that it works | structural | Recorded |
 | 12 | The boot test runs inside QEMU on the runner and may run fully emulated without `/dev/kvm`, where it is far slower and could hit its timeout | medium | Measured: run 8 printed `accelerator: tcg (no /dev/kvm ...)`, and the budget is 20 minutes. The result is recorded, not gating |
+| 13 | In the boot test the graphical installer fell back to the text frontend (`Framebuffer not available`), and its first screen was still "Select a language" in English even though `preseed.cfg` is verifiably inside the initrd | high | Recorded; needs another round |
 
 ## Build log
 
@@ -138,7 +140,7 @@ updates · NEXORA `.deb` packages.
 | 9 (0.3.0) | Build succeeded and **the boot test passed**: `accelerator: tcg (no /dev/kvm …)`, the boot menu was reached, Enter was pressed, `reached: 'Linux version' after 15s`, `reached: 'Freeing unused kernel' after 5s`, and both screenshots were produced. Publishing failed for an unrelated reason: `failed to run git: fatal: not a git repository`, because the publish job has no checkout and `gh` needs a repository — fixed with `GH_REPO`. The installer screenshot also showed the truth about the preseed: the banner was NEXORA's, but the first screen was "Select a language" with English selected, because a preseed on the ISO root is read before the CD is mounted and therefore never read at all |
 | 10 (0.3.0) | Cancelled by the next push (the workflow cancels superseded runs). It existed only to add `GH_REPO` |
 | 11 (0.3.0) | Failed at the build's own guard: the hook put the preseed inside the initrd and pointed the entries at `preseed/file=/preseed.cfg`, but `build-iso.sh` still grepped for the old `/cdrom/...` path, so the build refused a correct image. Fixed, and a test now asserts the guard and the hook agree on the path |
-| 12 (0.3.0) | Pending: preseed inside the installer initrd, so the installer should open in Arabic |
+| 12 (0.3.0) | **Published**: 2,103,607,296 bytes, sha256 `6a02d57e04207243dcaf2eb9d5700bb3e0344224cc606a3c6386a9d2611c3e61`. Build success, publish success, boot test **PASS** (`accelerator: tcg (no /dev/kvm …)`, `reached: 'Linux version' after 15s`, `reached: 'Freeing unused kernel' after 5s`). I downloaded the published ISO myself and checked: the sha256 matches SHA256SUMS, the graphical installer initrd carries the NEXORA banner (7082 bytes, both entries) and `preseed.cfg` (1214 bytes, byte-identical to the repo file), the install entries read `preseed/file=/preseed.cfg`, and the boot menu title reads "NEXORA OS 0.3.0". Two defects found in the same run: the graphical installer fell back to the text frontend (`Framebuffer not available; disabling graphical frontend` in its serial log), and its first screen was still "Select a language" in English, so the Arabic preseed is in the image but not proven to take effect |
 
 ## The boot test
 
