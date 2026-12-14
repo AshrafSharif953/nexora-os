@@ -71,6 +71,21 @@ def make_initrd(path, mod):
         fh.write(gzip.compress(data, compresslevel=6))
 
 
+def make_text_initrd(path, mod, keep):
+    """A minimal initrd with no banner entries, like the text installer's."""
+    entries = [
+        (".", 0o40755, _header("."), b""),
+        ("bin", 0o40755, _header("bin"), b""),
+        ("bin/sh", 0o100755, _header("bin/sh"), b"\x7fELF" + b"z" * 120),
+    ]
+    data = mod.emit(entries, _trailer())
+    with open(path, "wb") as fh:
+        fh.write(gzip.compress(data, compresslevel=6))
+    # keep a copy so the test can prove the hook did not touch it
+    with open(keep, "wb") as fh:
+        fh.write(open(path, "rb").read())
+
+
 def _header(name):
     """A newc header: every field is ASCII hex, as the format requires."""
     h = bytearray(b"070701" + b"0" * (8 * 13))
@@ -131,6 +146,10 @@ def main():
         os.makedirs(os.path.join(tree, "isolinux"))
         os.makedirs(os.path.join(tree, "boot", "grub"))
         shutil.copy(initrd, os.path.join(tree, "install", "gtk", "initrd.gz"))
+        # the text installer ships an initrd with no banner image at all; the hook must
+        # leave it alone and still succeed
+        make_text_initrd(os.path.join(tree, "install", "initrd.gz"), mod,
+                         os.path.join(work, "text-before.gz"))
         with open(os.path.join(tree, "isolinux", "install.cfg"), "w") as fh:
             fh.write("label install\n\tmenu label Install NEXORA OS\n"
                      "\tlinux /install/gtk/vmlinuz vga=788  --- quiet\n")
@@ -153,6 +172,10 @@ def main():
                          "--list"])
         check("hook replaced the banner inside the installer initrd",
               str(len(PNG)) in out2, out2.strip())
+
+        text_before = open(os.path.join(work, "text-before.gz"), "rb").read()
+        text_after = open(os.path.join(binary, "install", "initrd.gz"), "rb").read()
+        check("an initrd with no banner is left untouched", text_before == text_after)
 
         preseed_on_iso = os.path.join(binary, "nexora-preseed.cfg")
         check("hook copied the preseed onto the ISO", os.path.exists(preseed_on_iso))

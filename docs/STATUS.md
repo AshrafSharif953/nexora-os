@@ -10,13 +10,13 @@
 | --- | --- |
 | ISO هجين من Debian 13 (trixie) يُبنى على GitHub Actions | 0.2.0 في السجل أدناه؛ 0.3.0 هو التشغيل 7 |
 | **اختبار الإقلاع في CI** (جديد في 0.3.0) | التشغيل 7: الـISO يُقلع في QEMU على الـrunner، ويُصوَّر سطح المكتب، ثم يُقلع مُدخل التثبيت ويُصوَّر. الصور في حزمة `nexora-os-boot-evidence` ومرفقة بالإصدار. لو لم يصل البناء إلى العلامة المنتظرة، الوظيفة تفشل ولا يُنشر ISO |
-| **هوية نكسورا في المثبّت** (جديد في 0.3.0) | `scripts/brand-installer.py` يستبدل شعار دبيان داخل initrd المثبّت (الاثنين: gtk و نصّي)، و`installer/nexora-preseed.cfg` يضبط العربية ولوحة `eg` والقاهرة. 18 فحصًا، والخطاف يفشل البناء لو لم يُطبَّق أي منهما |
+| **هوية نكسورا في المثبّت** (جديد في 0.3.0) | `scripts/brand-installer.py` يستبدل شعار دبيان داخل initrd المثبّت الرسومي (initrd النصّي لا شعار فيه، ويُترك كما هو)، و`installer/nexora-preseed.cfg` يضبط العربية ولوحة `eg` والقاهرة. 19 فحصًا، والبناء يفشل لو لم يُستبدل الشعار أو لم يُوصَّل الـpreseed |
 | عربي أولًا: `ar_EG.UTF-8`، لوحة مفاتيح `eg,us`، القاهرة | `verify-iso.sh` يفحص المحتوى داخل الـsquashfs |
 | الهوية: شعار، خلفية، ثيم GTK، شاشة دخول، شاشة إقلاع | `verify-iso.sh` يفحص وجود الملفات |
 | مساعد نكسورا | عميل المزوّد + التاريخ + إدارة السياق مُختبرة مقابل Ollama وهمي ومزوّد OpenAI وهمي: 23 فحصًا |
 | مدير نظام نكسورا | جمع البيانات على جهاز البناء + سياسة الصلاحيات + رفض المساعد المُميّز للأوامر غير المسموحة: 25 فحصًا |
 | تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0 ومُتحقَّق منها في ISO منشور، والبناء يفشل الآن إن بقيت التسمية دبيان، والخطاف نفسه مُختبر: 12 فحصًا |
-| سجل الاختبارات كاملًا | `docs/TESTING.md`: 89 فحصًا، صفر فشل |
+| سجل الاختبارات كاملًا | `docs/TESTING.md`: 90 فحصًا، صفر فشل |
 
 ## جزئي
 
@@ -79,13 +79,13 @@ Last updated: 2026-12-14. This file is the single source of truth.
 | --- | --- |
 | A hybrid ISO from Debian 13 (trixie), built by GitHub Actions | 0.2.0 in the build log below; 0.3.0 is run 7 |
 | **Boot test in CI** (new in 0.3.0) | Run 7: the ISO boots in QEMU on the runner, the desktop is screenshotted, then the installer entry is booted and screenshotted. The images are in the `nexora-os-boot-evidence` artifact and attached to the release. A build that does not reach its marker fails, and no ISO is published |
-| **NEXORA identity in the installer** (new in 0.3.0) | `scripts/brand-installer.py` replaces the Debian banner inside both installer initrds (graphical and text), and `installer/nexora-preseed.cfg` sets Arabic, the `eg` keyboard and Cairo. 18 checks; the hook fails the build if either is not applied |
+| **NEXORA identity in the installer** (new in 0.3.0) | `scripts/brand-installer.py` replaces the Debian banner inside the graphical installer's initrd (the text installer's initrd has no banner and is left as it is), and `installer/nexora-preseed.cfg` sets Arabic, the `eg` keyboard and Cairo. 19 checks; the build fails if the banner is not replaced or the preseed is not wired in |
 | Arabic first: `ar_EG.UTF-8`, `eg,us` keyboard, Cairo | `verify-iso.sh` reads the contents of the squashfs |
 | Identity: logo, wallpaper, GTK theme, login screen, boot splash | `verify-iso.sh` asserts the files are inside the image |
 | NEXORA Assistant | Provider client, history and context trimming tested against a fake Ollama and a fake OpenAI-compatible server: 23 checks |
 | NEXORA System Manager | Data collection on the build host, the privilege policy, and 25 checks that the privileged helper refuses everything it must refuse |
 | Boot menu labelled "NEXORA OS" | Fixed in 0.2.0 and verified in a published ISO; the build fails if the menu is still Debian's; the hook has 12 checks |
-| A full test log | `docs/TESTING.md`: 89 checks, 0 failures |
+| A full test log | `docs/TESTING.md`: 90 checks, 0 failures |
 
 ## Partial
 

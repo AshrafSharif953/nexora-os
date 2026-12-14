@@ -39,16 +39,26 @@ if [ ! -f "$PRESEED" ]; then
     exit 1
 fi
 
-# --- 1. banner inside both installer initrds -----------------------------
-branded=0
-for initrd in "$ROOT"/install/gtk/initrd.gz "$ROOT"/install/initrd.gz; do
-    [ -f "$initrd" ] || continue
-    python3 "$REPO/scripts/brand-installer.py" "$initrd" "$BANNER"
-    branded=$((branded + 1))
-done
-if [ "$branded" -eq 0 ]; then
-    echo "NEXORA installer branding: no installer initrd found" >&2
+# --- 1. banner inside the installer initrds ------------------------------
+# The graphical installer's initrd is the one every install entry boots and the one that
+# draws the banner, so branding it is mandatory. The text installer's initrd has no
+# banner image at all: it is branded only if it turns out to carry one, and a missing
+# banner there is not an error.
+gtk_initrd="$ROOT/install/gtk/initrd.gz"
+text_initrd="$ROOT/install/initrd.gz"
+if [ ! -f "$gtk_initrd" ]; then
+    echo "NEXORA installer branding: graphical installer initrd missing at $gtk_initrd" >&2
     exit 1
+fi
+python3 "$REPO/scripts/brand-installer.py" "$gtk_initrd" "$BANNER"
+branded=1
+if [ -f "$text_initrd" ]; then
+    if python3 "$REPO/scripts/brand-installer.py" "$text_initrd" --list | grep -q logo_debian; then
+        python3 "$REPO/scripts/brand-installer.py" "$text_initrd" "$BANNER"
+        branded=2
+    else
+        echo "NEXORA: the text installer initrd carries no banner image, left untouched"
+    fi
 fi
 
 # --- 2. preseed on the ISO, referenced from the install entries -----------

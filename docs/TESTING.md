@@ -8,7 +8,7 @@ tests). Nothing in this file is a plan; results are what the commands printed.
 bash tests/run-all.sh
 ```
 
-Last run: **89 checks, 0 failures, exit 0.**
+Last run: **90 checks, 0 failures, exit 0.**
 
 | test | what it proves | result |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Last run: **89 checks, 0 failures, exit 0.**
 | `tests/test-boot-branding.sh` | the binary-stage hook rewrites the real menu files live-build generates (live entries, menu title, and the installer entries in both GRUB and isolinux), fails when it changes nothing, works from either working directory, and errors when there is no tree | OK, 12 checks |
 | `tests/test-assistant-client.py` | the assistant's provider client and its history/context layer, against a fake Ollama and a fake OpenAI-compatible server | OK, 23 checks |
 | `tests/test-system-manager.py` | the system manager's data collection on the real host, its privilege policy, and the privileged helper's argument validation | OK, 25 checks |
-| `tests/test-installer-branding.py` | the installer initrd is rewritten in place and stays a valid archive, the banner really is NEXORA's, and the preseed reaches both menu trees | OK, 18 checks |
+| `tests/test-installer-branding.py` | the installer initrd is rewritten in place and stays a valid archive, the banner really is NEXORA's, and the preseed reaches both menu trees | OK, 19 checks |
 
 ## What each test actually does
 
@@ -73,7 +73,7 @@ Starts a real HTTP server in-process that behaves like Ollama (`/api/tags`,
   `../../etc/passwd`, and `upgrade --force`;
 - the helper refuses to act as a non-root user (exit 3).
 
-### `test-installer-branding.py` (18 checks)
+### `test-installer-branding.py` (19 checks)
 
 Builds a small installer initrd in the real `newc` format, with the two banner
 entries the Debian installer ships (`usr/share/graphics/logo_debian.png` and
@@ -90,7 +90,9 @@ tree the way live-build does:
 - the isolinux and GRUB install entries both reference the preseed, and keep
   `console=tty0 console=ttyS0,115200` so the boot test can watch them;
 - the preseed is well formed and sets language, locale, keyboard and time zone,
-  and does **not** preseed a password.
+  and does **not** preseed a password;
+- an initrd that carries no banner at all (the text installer's) is left byte-for-byte
+  untouched and does not fail the hook.
 
 ## The boot test (CI)
 

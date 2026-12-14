@@ -23,11 +23,12 @@ putting NEXORA's identity on the installer that ships inside it.
 
 ### The installer speaks NEXORA
 
-- **The installer's banner is ours.** `scripts/brand-installer.py` rewrites both
-  installer initrds (graphical and text) in place, replacing
+- **The installer's banner is ours.** `scripts/brand-installer.py` rewrites the
+  graphical installer's initrd in place, replacing
   `usr/share/graphics/logo_debian.png` and its dark variant with a NEXORA banner. It
   rewrites the `newc` cpio directly, so the build needs no `cpio` binary, and the build
-  fails if the rewrite does not apply.
+  fails if the rewrite does not apply. The text installer's initrd has no banner image,
+  so it is left untouched rather than treated as a failure.
 - **The installer starts in Arabic.** `installer/nexora-preseed.cfg` is copied onto the
   ISO and referenced from every install entry: `ar_EG.UTF-8`, Arabic language, the
   Egyptian `eg` keyboard, Africa/Cairo, and no preseeded password (the installer still
@@ -47,8 +48,8 @@ putting NEXORA's identity on the installer that ships inside it.
 
 ### Tests
 
-`bash tests/run-all.sh`: **89 checks, 0 failures**. New:
-`tests/test-installer-branding.py`, 18 checks covering the initrd rewrite (including
+`bash tests/run-all.sh`: **90 checks, 0 failures**. New:
+`tests/test-installer-branding.py`, 19 checks covering the initrd rewrite (including
 that the archive still parses and other files are untouched) and the preseed wiring in
 both menu trees.
 
