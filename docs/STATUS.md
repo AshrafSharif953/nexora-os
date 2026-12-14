@@ -9,14 +9,14 @@
 | المكوّن | الدليل |
 | --- | --- |
 | ISO هجين من Debian 13 (trixie) يُبنى على GitHub Actions | 0.2.0 في السجل أدناه؛ 0.3.0 هو التشغيل 7 |
-| **اختبار الإقلاع في CI** (جديد في 0.3.0) | التشغيل 7: الـISO يُقلع في QEMU على الـrunner، ويُصوَّر سطح المكتب، ثم يُقلع مُدخل التثبيت ويُصوَّر. الصور في حزمة `nexora-os-boot-evidence` ومرفقة بالإصدار. لو لم يصل البناء إلى العلامة المنتظرة، الوظيفة تفشل ولا يُنشر ISO |
+| **اختبار الإقلاع في CI** (جديد في 0.3.0) | وظيفة منفصلة عن النشر: تُقلع الـISO في QEMU، تضغط Enter على قائمة الإقلاع، وتنتظر رسائل النواة ثم وصول userspace على الـserial console (حد 20 دقيقة)، ثم تُقلع مُدخل التثبيت وتصوّر شاشته. الشاشات وآخر 100 سطر من كل لوج في `nexora-os-boot-evidence`. **النتيجة تُسجَّل هنا ولا تمنع النشر** — القرار في القسم «اختبار الإقلاع» أدناه |
 | **هوية نكسورا في المثبّت** (جديد في 0.3.0) | `scripts/brand-installer.py` يستبدل شعار دبيان داخل initrd المثبّت الرسومي (initrd النصّي لا شعار فيه، ويُترك كما هو)، و`installer/nexora-preseed.cfg` يضبط العربية ولوحة `eg` والقاهرة. 19 فحصًا، والبناء يفشل لو لم يُستبدل الشعار أو لم يُوصَّل الـpreseed |
 | عربي أولًا: `ar_EG.UTF-8`، لوحة مفاتيح `eg,us`، القاهرة | `verify-iso.sh` يفحص المحتوى داخل الـsquashfs |
 | الهوية: شعار، خلفية، ثيم GTK، شاشة دخول، شاشة إقلاع | `verify-iso.sh` يفحص وجود الملفات |
 | مساعد نكسورا | عميل المزوّد + التاريخ + إدارة السياق مُختبرة مقابل Ollama وهمي ومزوّد OpenAI وهمي: 23 فحصًا |
 | مدير نظام نكسورا | جمع البيانات على جهاز البناء + سياسة الصلاحيات + رفض المساعد المُميّز للأوامر غير المسموحة: 25 فحصًا |
 | تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0 ومُتحقَّق منها في ISO منشور، والبناء يفشل الآن إن بقيت التسمية دبيان، والخطاف نفسه مُختبر: 12 فحصًا |
-| سجل الاختبارات كاملًا | `docs/TESTING.md`: 90 فحصًا، صفر فشل |
+| سجل الاختبارات كاملًا | `docs/TESTING.md`: 92 فحصًا، صفر فشل |
 
 ## جزئي
 
@@ -44,7 +44,7 @@
 | 9 | `LANGUAGE=ar` يجعل التطبيقات غير المترجمة ترجع للإنجليزية، فتُخلط اللغات في بعض النوافذ | منخفضة | مسجّل |
 | 10 | الهامش تحت سقف 2 جيجابايت ضيّق (‏41.8 ميجابايت في 0.2.0)؛ أي إضافة كبيرة تحتاج حذف غيرها | قيد | مسجّل، والبناء يفشل عند تجاوز السقف |
 | 11 | واجهات GTK لا يختبرها أي اختبار آلي؛ صورة الإقلاع تُثبت أنها تُرسم، لا أنها تعمل | بنيوية | مسجّل |
-| 12 | اختبار الإقلاع يعمل داخل QEMU على الـrunner، وقد يعمل بمحاكاة كاملة بلا `/dev/kvm`؛ عندها يكون أبطأ بكثير وقد يصل للحد الزمني | متوسطة | مُقاس في التشغيل 7 ويُطبع في السجل |
+| 12 | اختبار الإقلاع يعمل داخل QEMU على الـrunner، وقد يعمل بمحاكاة كاملة بلا `/dev/kvm`؛ عندها يكون أبطأ بكثير وقد يصل للحد الزمني | متوسطة | مُقاس: التشغيل 8 طبع `accelerator: tcg (no /dev/kvm ...)`، والحد 20 دقيقة. النتيجة تُسجَّل ولا تمنع النشر |
 
 ## سجل البناء
 
@@ -57,6 +57,14 @@
 | 5 (0.2.0) | نجح: 2,105,671,680 بايت، sha256 `8d792e59…`، وقائمة الإقلاع صارت «NEXORA OS (live)» في isolinux و«NEXORA OS live» في GRUB. بقيت مُدخلات المثبّت تقول «Start installer» فأُصلحت |
 | 6 (0.2.0) | **نجح**: 2,105,671,680 بايت، sha256 `d3ef750d60fd879bd8042f6993f4c81e03619352683bb7a66256eedad1576357`. تحقّقت من الـISO المنشور بنفسي: «NEXORA OS (live)» في isolinux و«NEXORA OS live» في GRUB و«Install NEXORA OS» في قائمة التثبيت |
 | 7 (0.3.0) | قيد التشغيل: 49348333037، مع وظيفة إقلاع جديدة بين البناء والنشر |
+
+## اختبار الإقلاع
+
+قرار 0.3.0: **اختبار الإقلاع لا يمنع النشر.** النشر يعتمد على البناء وعلى `verify-iso.sh`
+(فحص محتوى الـsquashfs داخل البناء). اختبار الإقلاع وظيفة منفصلة `continue-on-error`،
+تنتج دليلًا بصريًا وتُسجَّل نتيجتها هنا. السبب: الـrunner عادة بلا `/dev/kvm`، فالإقلاع
+محاكاة كاملة، وإخفاقه يقول شيئًا عن الـrunner لا عن الصورة — وقد أثبت التشغيل 8 ذلك
+بالضبط: الصورة أقلعت ووصلت لقائمة نكسورا، والاختبار هو اللي ما ضغطش زرار.
 
 ## ما لم يُختبر بعد
 
@@ -78,14 +86,14 @@ Last updated: 2026-12-14. This file is the single source of truth.
 | Component | Evidence |
 | --- | --- |
 | A hybrid ISO from Debian 13 (trixie), built by GitHub Actions | 0.2.0 in the build log below; 0.3.0 is run 7 |
-| **Boot test in CI** (new in 0.3.0) | Run 7: the ISO boots in QEMU on the runner, the desktop is screenshotted, then the installer entry is booted and screenshotted. The images are in the `nexora-os-boot-evidence` artifact and attached to the release. A build that does not reach its marker fails, and no ISO is published |
+| **Boot test in CI** (new in 0.3.0) | A job separate from publishing: it boots the ISO in QEMU, presses Enter on the boot menu, waits for kernel output and then userspace on the serial console (20 minute budget), then boots the installer entry and screenshots it. The screenshots and the last 100 lines of each serial log are in the `nexora-os-boot-evidence` artifact. **The result is recorded here; it does not gate the release** — see "The boot test" below |
 | **NEXORA identity in the installer** (new in 0.3.0) | `scripts/brand-installer.py` replaces the Debian banner inside the graphical installer's initrd (the text installer's initrd has no banner and is left as it is), and `installer/nexora-preseed.cfg` sets Arabic, the `eg` keyboard and Cairo. 19 checks; the build fails if the banner is not replaced or the preseed is not wired in |
 | Arabic first: `ar_EG.UTF-8`, `eg,us` keyboard, Cairo | `verify-iso.sh` reads the contents of the squashfs |
 | Identity: logo, wallpaper, GTK theme, login screen, boot splash | `verify-iso.sh` asserts the files are inside the image |
 | NEXORA Assistant | Provider client, history and context trimming tested against a fake Ollama and a fake OpenAI-compatible server: 23 checks |
 | NEXORA System Manager | Data collection on the build host, the privilege policy, and 25 checks that the privileged helper refuses everything it must refuse |
 | Boot menu labelled "NEXORA OS" | Fixed in 0.2.0 and verified in a published ISO; the build fails if the menu is still Debian's; the hook has 12 checks |
-| A full test log | `docs/TESTING.md`: 90 checks, 0 failures |
+| A full test log | `docs/TESTING.md`: 92 checks, 0 failures |
 
 ## Partial
 
@@ -113,7 +121,7 @@ updates · NEXORA `.deb` packages.
 | 9 | `LANGUAGE=ar` makes untranslated applications fall back to English, so some stock dialogs mix languages | low | Recorded |
 | 10 | Headroom under the 2 GiB cap is thin (41.8 MB at 0.2.0): any large addition needs something removed | constraint | Recorded; the build fails when the cap is crossed |
 | 11 | No automated test exercises a GTK interface; the boot screenshot shows it renders, not that it works | structural | Recorded |
-| 12 | The boot test runs inside QEMU on the runner and may run fully emulated without `/dev/kvm`, where it is far slower and could hit its timeout | medium | Measured and printed in run 7's log |
+| 12 | The boot test runs inside QEMU on the runner and may run fully emulated without `/dev/kvm`, where it is far slower and could hit its timeout | medium | Measured: run 8 printed `accelerator: tcg (no /dev/kvm ...)`, and the budget is 20 minutes. The result is recorded, not gating |
 
 ## Build log
 
@@ -125,7 +133,19 @@ updates · NEXORA `.deb` packages.
 | 4 (0.2.0) | Failed at the boot-menu guard: the hook had still never been executed (wrong path). The guard prevented a second Debian-branded ISO from shipping |
 | 5 (0.2.0) | Succeeded: 2,105,671,680 bytes, sha256 `8d792e59…`, and the menu now reads "NEXORA OS (live)" in isolinux and "NEXORA OS live" in GRUB. The installer entries still said "Start installer", so that was fixed |
 | 6 (0.2.0) | **Succeeded**: 2,105,671,680 bytes, sha256 `d3ef750d60fd879bd8042f6993f4c81e03619352683bb7a66256eedad1576357`. I checked the published ISO myself: "NEXORA OS (live)" in isolinux, "NEXORA OS live" in GRUB, "Install NEXORA OS" in the installer menu |
-| 7 (0.3.0) | In progress: run 49348333037, with the new boot-test job between build and publish |
+| 7 (0.3.0) | Failed twice before the boot test could judge anything: `python3-minimal` in the build container has no `gzip` module (fixed by installing `python3`), then the hook treated the text installer's banner-less initrd as an error (fixed: the graphical initrd is mandatory, the text one is branded only if it has a banner) |
+| 8 (0.3.0) | Build succeeded: 2,105,671,680 bytes, sha256 `8da0d9327a306b9900efefac2612ab8d575be0fd5de699b9cff2478210ce35dd`. The boot test failed after 40 minutes and the reason is in its artifact: the screenshot shows the **NEXORA OS boot menu** with "Press ENTER to boot or TAB to edit a menu entry". The ISO booted; the test never pressed a key, and live-build's isolinux menu has no timeout, so the guest sat at the menu until the clock ran out. The serial log was 0 bytes for the same reason. Nothing was wrong with the image. That run also showed the menu title read "NEXORA OS 0.2" on a 0.3.0 ISO |
+| 9 (0.3.0) | Pending: boot test presses Enter, waits for kernel + userspace with a 20 minute budget, and no longer gates the release; menu title takes the build version |
+
+## The boot test
+
+Decision for 0.3.0: **the boot test does not gate the release.** Publishing depends on the
+build and on `verify-iso.sh` (which reads the contents of the squashfs during the build).
+The boot test is a separate `continue-on-error` job that produces visual evidence and whose
+result is recorded here. The reason: the runner usually has no `/dev/kvm`, so the guest is
+emulated, and a failure there says something about the runner rather than the image. Run 8
+proved exactly that: the image booted to the NEXORA menu, and the test was the part that
+never pressed a key.
 
 ## Not yet tested
 

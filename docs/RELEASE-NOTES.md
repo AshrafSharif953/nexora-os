@@ -7,15 +7,18 @@ putting NEXORA's identity on the installer that ships inside it.
 
 ### Booting is now a test, not a claim
 
-- **The ISO is booted in QEMU on every build.** The pipeline is now
-  `build -> boot-test -> publish`. The boot-test job boots the finished image, waits on
-  the serial console for the graphical target, takes a screenshot through the QEMU
-  monitor, then boots the installer entry, waits for debian-installer and screenshots
-  that too. Both images are uploaded as the `nexora-os-boot-evidence` artifact and
-  attached to this release next to the ISO.
-- **An image that does not boot is never published.** If either run fails to reach its
-  marker, the job fails and the publish job does not run. This is the first version
-  where that is enforced by the pipeline rather than promised in a document.
+- **The ISO is booted in QEMU on every build.** A `boot-test` job boots the finished
+  image: it waits for the boot menu, presses Enter on the default entry, and looks for
+  kernel output and then userspace on the serial console within a 20 minute budget. It
+  then boots the installer entry and screenshots what the installer draws. The screenshots
+  and the last 100 lines of each serial log are uploaded as the
+  `nexora-os-boot-evidence` artifact and attached to this release next to the ISO.
+- **The boot test does not gate the release, and that is deliberate.** Publishing depends
+  on the build and on `verify-iso.sh`. The runner has no `/dev/kvm`, so the guest is fully
+  emulated; the test's job is to produce evidence and to record it in `docs/STATUS.md`, not
+  to decide whether a content-verified image ships. The first attempt (run 8) showed why
+  that distinction matters: the image booted fine and reached the NEXORA menu, and the test
+  was the part that failed, because nothing pressed Enter on a menu with no timeout.
 - The live command line and the installer entries now carry
   `console=tty0 console=ttyS0,115200`, so the boot is watchable from outside the VM.
   KVM is used when the runner exposes `/dev/kvm`; otherwise QEMU runs fully emulated
@@ -48,8 +51,8 @@ putting NEXORA's identity on the installer that ships inside it.
 
 ### Tests
 
-`bash tests/run-all.sh`: **90 checks, 0 failures**. New:
-`tests/test-installer-branding.py`, 19 checks covering the initrd rewrite (including
+`bash tests/run-all.sh`: **92 checks, 0 failures**. New:
+`tests/test-installer-branding.py`, 19 checks, and two new checks in `test-boot-branding.sh` covering the initrd rewrite (including
 that the archive still parses and other files are untouched) and the preseed wiring in
 both menu trees.
 

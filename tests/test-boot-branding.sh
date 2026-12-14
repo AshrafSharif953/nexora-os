@@ -100,6 +100,15 @@ mkdir -p "$WORK/four"
 rc=$?
 check "missing tree is an error" "$([ "$rc" -ne 0 ] && echo 1 || echo 0)"
 
+# 5. the menu title carries the version the image was built as, not a hard-coded one
+#    (it said "NEXORA OS 0.2" on a 0.3.0 ISO until this was fixed)
+make_tree "$WORK/five/binary"
+( cd "$WORK/five/binary" && NEXORA_VERSION=9.9.9 "$HOOK" ) > "$WORK/five.log" 2>&1
+rc=$?
+check "hook takes the version from the environment" "$([ "$rc" -eq 0 ] && echo 1 || echo 0)"
+grep -q 'menu title NEXORA OS 9.9.9' "$WORK/five/binary/isolinux/menu.cfg" && ok=1 || ok=0
+check "menu title carries the build version" "$ok"
+
 rm -rf "$WORK"
 if [ "$fail" -ne 0 ]; then
     echo "test-boot-branding: FAILED"

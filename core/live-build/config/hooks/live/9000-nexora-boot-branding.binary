@@ -21,6 +21,12 @@ else
 fi
 
 changed=0
+# The menu title carries the version, so it cannot be hard-coded: it went stale at 0.2.
+TITLE="NEXORA OS"
+if [ -n "${NEXORA_VERSION:-}" ]; then
+    TITLE="NEXORA OS $NEXORA_VERSION"
+fi
+
 for f in "$ROOT"/isolinux/isolinux.cfg \
          "$ROOT"/isolinux/live.cfg \
          "$ROOT"/isolinux/install.cfg \
@@ -38,7 +44,7 @@ for f in "$ROOT"/isolinux/isolinux.cfg \
         -e 's/menu title Boot menu/menu title NEXORA OS/g' \
         -e 's/^menuentry "Live system/menuentry "NEXORA OS live/g' \
         -e 's/^[[:space:]]*menuentry "Live system/[TAB]menuentry "NEXORA OS live/g' \
-        -e 's/^menu title .*/menu title NEXORA OS 0.2/g' \
+        -e "s/^menu title .*/menu title $TITLE/g" \
         -e "s/menuentry 'Start installer with speech synthesis'/menuentry 'Install NEXORA OS (speech synthesis)'/g" \
         -e "s/menuentry 'Start installer'/menuentry 'Install NEXORA OS'/g" \
         -e "s/menuentry 'Install'/menuentry 'Install NEXORA OS'/g" \
