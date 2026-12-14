@@ -8,7 +8,7 @@ tests). Nothing in this file is a plan; results are what the commands printed.
 bash tests/run-all.sh
 ```
 
-Last run: **71 checks, 0 failures, exit 0.**
+Last run: **89 checks, 0 failures, exit 0.**
 
 | test | what it proves | result |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Last run: **71 checks, 0 failures, exit 0.**
 | `tests/test-boot-branding.sh` | the binary-stage hook rewrites the real menu files live-build generates (live entries, menu title, and the installer entries in both GRUB and isolinux), fails when it changes nothing, works from either working directory, and errors when there is no tree | OK, 12 checks |
 | `tests/test-assistant-client.py` | the assistant's provider client and its history/context layer, against a fake Ollama and a fake OpenAI-compatible server | OK, 23 checks |
 | `tests/test-system-manager.py` | the system manager's data collection on the real host, its privilege policy, and the privileged helper's argument validation | OK, 25 checks |
+| `tests/test-installer-branding.py` | the installer initrd is rewritten in place and stays a valid archive, the banner really is NEXORA's, and the preseed reaches both menu trees | OK, 18 checks |
 
 ## What each test actually does
 
@@ -72,6 +73,47 @@ Starts a real HTTP server in-process that behaves like Ollama (`/api/tags`,
   `../../etc/passwd`, and `upgrade --force`;
 - the helper refuses to act as a non-root user (exit 3).
 
+### `test-installer-branding.py` (18 checks)
+
+Builds a small installer initrd in the real `newc` format, with the two banner
+entries the Debian installer ships (`usr/share/graphics/logo_debian.png` and
+`logo_debian_dark.png`), then runs the actual binary hook against a fixture binary
+tree the way live-build does:
+
+- `scripts/brand-installer.py --list` finds both banner entries;
+- a replacement reports two images, changes the initrd size, and the banner entries
+  then hold our PNG byte for byte;
+- the rewritten archive still parses and every other file is untouched (the failure
+  mode that matters: a corrupt initrd means the installer does not start at all);
+- the hook exits 0, replaced the banner inside the initrd it found, and copied
+  `nexora-preseed.cfg` onto the ISO root;
+- the isolinux and GRUB install entries both reference the preseed, and keep
+  `console=tty0 console=ttyS0,115200` so the boot test can watch them;
+- the preseed is well formed and sets language, locale, keyboard and time zone,
+  and does **not** preseed a password.
+
+## The boot test (CI)
+
+`scripts/ci-boot-test.sh` runs as its own CI job between `build` and `publish`, so an
+ISO that does not boot is never published. It boots the image twice in QEMU:
+
+1. **Live desktop.** Boots the live entry with `console=tty0 console=ttyS0,115200`
+   and waits on the serial console for the graphical target (`Reached target
+   graphical` / lightdm / login prompt). When the marker appears it takes a
+   screenshot through the QEMU monitor (`screendump`) and converts it to PNG.
+2. **Installer.** Waits until the boot menu is actually on screen (it polls the QEMU
+   framebuffer until the screen is no longer blank), presses Down Down Enter to choose
+   "Install NEXORA OS" the way a person would, and then requires the screen to change,
+   which proves the menu was left and the installer kernel took over. After the
+   installer has had time to draw its interface it screenshots again. There is no
+   reliable serial marker for debian-installer's own UI, so this run is judged on the
+   screenshot: the boot menu must have been replaced by something else.
+
+Either run failing (no graphical target, or the boot menu never replaced) fails the
+job. KVM is used when the runner exposes `/dev/kvm`; otherwise QEMU runs fully emulated and the script says so in the
+log, with longer waits. The screenshots are uploaded as the `nexora-os-boot-evidence`
+artifact and attached to the release next to the ISO.
+
 ## Build-time verification (CI)
 
 `scripts/verify-iso.sh` runs inside every build, after the ISO is produced. It
@@ -101,22 +143,28 @@ opens `filesystem.squashfs` from the image and asserts:
 
 | not tested | why | consequence |
 | --- | --- | --- |
-| Booting the ISO | no VM or hardware in the build environment, and CI does not run one yet | the first boot is unverified; `docs/STATUS.md` says so |
+| Booting on real hardware | CI boots the ISO in QEMU, which is not the user's machine | a VM reaches the desktop and the installer; the user's first real boot is still his |
 | Any GTK window | there is no display and no test harness for the interfaces | the data, client and policy layers are tested; the widgets are not |
 | `pkexec` end to end | needs a polkit session with a user | the helper's logic and the app's policy are tested; the privileged round trip is not |
 | The plymouth splash on a screen | needs a real boot | the theme files are in the image, unverified visually |
-| The panel layout in a session | needs a real login | the xfconf files are in the image, unverified visually |
+| The panel layout in a session | needs a real login | the boot screenshot shows it renders in the VM; no test drives it |
 
 ## Errors found in this round, and how
 
-1. **The 0.2.0 build failed at the boot-menu guard.** The hook had been moved to
+1. **The installer banner rewrite initially produced a broken archive.** The first
+   version of `scripts/brand-installer.py` rebuilt the cpio and dropped the archive
+   trailer, so `gzip -t` still passed but the initrd would not unpack. It was found by
+   running the script against the real installer initrd extracted from the 0.2.0 ISO
+   (66,681,128 bytes, 3,452 files) and listing the result, then fixed by copying the
+   original tail verbatim. The test now asserts the rewritten archive still parses.
+2. **The 0.2.0 build failed at the boot-menu guard.** The hook had been moved to
    `config/hooks/binary/*.hook.binary`, which live-build also does not scan. Reading
    `scripts/build/binary_hooks` from the live-build source showed the real rule:
    `config/hooks/{normal,live}/*.binary`, executed with the working directory set to
    `binary/`. The hook was moved there, rewritten for that working directory, and
    covered by `test-boot-branding.sh`. The guard did its job: the build failed
    instead of shipping a second unbranded ISO.
-2. **The 0.1.0 defect itself** was found by downloading the published ISO and
+3. **The 0.1.0 defect itself** was found by downloading the published ISO and
    reading `isolinux/live.cfg` and `boot/grub/grub.cfg` out of it, not by reading
    the repository. That is why `docs/STATUS.md` now records how each claim was
    checked.

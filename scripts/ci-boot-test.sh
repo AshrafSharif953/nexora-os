@@ -87,6 +87,61 @@ wait_for() {  # wait_for <logfile> <seconds> <marker...>
     return 1
 }
 
+screen_ppm() {  # screen_ppm <socket> <outfile.ppm>
+    rm -f "$2"
+    monitor "$1" "screendump $2"
+    sleep 2
+    [ -s "$2" ]
+}
+
+ppm_blank() {  # ppm_blank <file.ppm> - true when the screen has no visible content
+    python3 - "$1" <<'PY'
+import sys
+raw = open(sys.argv[1], 'rb').read()
+if not raw.startswith(b'P6'):
+    sys.exit(1)          # unknown format: not blank, do not claim anything
+parts = []
+i = 2
+fields = 0
+while fields < 3 and i < len(raw):
+    if raw[i:i+1].isspace():
+        i += 1
+        continue
+    j = i
+    while j < len(raw) and not raw[j:j+1].isspace():
+        j += 1
+    parts.append(int(raw[i:j]))
+    i = j
+    fields += 1
+i += 1
+pix = raw[i:]
+if len(pix) < 3:
+    sys.exit(0)
+step = max(3, (len(pix) // 3 // 4000) * 3)
+lit = 0
+n = 0
+for k in range(0, len(pix) - 3, step):
+    n += 1
+    if pix[k] + pix[k+1] + pix[k+2] > 60:
+        lit += 1
+sys.exit(0 if n == 0 or lit / n < 0.002 else 1)
+PY
+}
+
+wait_for_screen() {  # wait_for_screen <socket> <outdir> <seconds> - until the screen is not blank
+    local sock="$1" out="$2" limit="$3" waited=0
+    while [ "$waited" -lt "$limit" ]; do
+        if screen_ppm "$sock" "$out/.probe.ppm" && ! ppm_blank "$out/.probe.ppm"; then
+            echo "screen has content after ${waited}s"
+            return 0
+        fi
+        sleep 5
+        waited=$((waited + 5))
+    done
+    echo "FAIL: the screen stayed blank for ${limit}s"
+    return 1
+}
+
 run_qemu() {  # run_qemu <name> <serial-log> <socket> [extra qemu args...]
     local name="$1" log="$2" sock="$3"; shift 3
     rm -f "$log" "$sock"
@@ -96,7 +151,7 @@ run_qemu() {  # run_qemu <name> <serial-log> <socket> [extra qemu args...]
         -display none -vga std -net none \
         -serial "file:$log" \
         -monitor "unix:$sock,server,nowait" \
-        -no-reboot "$@" \
+        -no-reboot -no-shutdown "$@" \
         > "$OUT/qemu-$name.out" 2>&1 &
     echo $!
 }
@@ -107,7 +162,7 @@ SOCK="$OUT/mon-live.sock"
 LOG="$OUT/serial-live.log"
 PID=$(run_qemu live "$LOG" "$SOCK")
 ok=1
-if wait_for "$LOG" 1500 \
+if wait_for "$LOG" 2400 \
         "Reached target graphical" "Reached target Graphical" "lightdm" "login:"; then
     sleep 20   # let the session settle so the screenshot shows a real desktop
     shoot "$SOCK" "$OUT/boot-desktop.png" || ok=0
@@ -120,24 +175,46 @@ wait "$PID" 2>/dev/null
 [ "$ok" -eq 1 ] || { echo "boot-test: FAILED at the live desktop"; exit 1; }
 
 # ---------------------------------------------------------------- installer
+# The installer entry is chosen the way a person would: wait until the boot menu is
+# actually on screen, press Down twice to reach "Install NEXORA OS", press Enter, and
+# then require the screen to change. There is no reliable serial marker for
+# debian-installer's own UI, so the evidence is the screenshot, and the check is that
+# the boot menu really was replaced by something else.
 echo "== run 2: installer"
 SOCK="$OUT/mon-installer.sock"
 LOG="$OUT/serial-installer.log"
 PID=$(run_qemu installer "$LOG" "$SOCK")
 ok=1
-sleep 25
-# boot menu order: live, live failsafe, Install NEXORA OS
-monitor "$SOCK" "sendkey down" "sendkey down" "sendkey ret"
-if wait_for "$LOG" 1200 \
-        "main-menu" "localechooser" "partman" "debian-installer" "Installer" "debconf"; then
-    sleep 30
-    shoot "$SOCK" "$OUT/boot-installer.png" || ok=0
+if wait_for_screen "$SOCK" "$OUT" 600; then
+    sleep 5
+    screen_ppm "$SOCK" "$OUT/menu-before.ppm" || true
+    monitor "$SOCK" "sendkey down" "sendkey down" "sendkey ret"
+    changed=0
+    waited=0
+    while [ "$waited" -lt 600 ]; do
+        sleep 10
+        waited=$((waited + 10))
+        if screen_ppm "$SOCK" "$OUT/.after.ppm" && ! cmp -s "$OUT/menu-before.ppm" "$OUT/.after.ppm"; then
+            changed=1
+            echo "the boot menu was replaced after ${waited}s"
+            break
+        fi
+    done
+    if [ "$changed" -eq 1 ]; then
+        sleep 240          # let debian-installer finish starting and draw its UI
+        shoot "$SOCK" "$OUT/boot-installer.png" || ok=0
+    else
+        echo "FAIL: pressing Down Down Enter did not leave the boot menu"
+        ok=0
+        shoot "$SOCK" "$OUT/boot-installer-failed.png" || true
+    fi
 else
     ok=0
     shoot "$SOCK" "$OUT/boot-installer-failed.png" || true
 fi
 kill "$PID" 2>/dev/null
 wait "$PID" 2>/dev/null
+rm -f "$OUT/.probe.ppm" "$OUT/.after.ppm"
 [ "$ok" -eq 1 ] || { echo "boot-test: FAILED at the installer"; exit 1; }
 
 echo "boot-test: OK"

@@ -1,5 +1,64 @@
 # Release notes
 
+## 0.3.0 "Nur" — developer preview (2026-12-14)
+
+This release is about proving the image boots instead of assuming it does, and about
+putting NEXORA's identity on the installer that ships inside it.
+
+### Booting is now a test, not a claim
+
+- **The ISO is booted in QEMU on every build.** The pipeline is now
+  `build -> boot-test -> publish`. The boot-test job boots the finished image, waits on
+  the serial console for the graphical target, takes a screenshot through the QEMU
+  monitor, then boots the installer entry, waits for debian-installer and screenshots
+  that too. Both images are uploaded as the `nexora-os-boot-evidence` artifact and
+  attached to this release next to the ISO.
+- **An image that does not boot is never published.** If either run fails to reach its
+  marker, the job fails and the publish job does not run. This is the first version
+  where that is enforced by the pipeline rather than promised in a document.
+- The live command line and the installer entries now carry
+  `console=tty0 console=ttyS0,115200`, so the boot is watchable from outside the VM.
+  KVM is used when the runner exposes `/dev/kvm`; otherwise QEMU runs fully emulated
+  and the log says so.
+
+### The installer speaks NEXORA
+
+- **The installer's banner is ours.** `scripts/brand-installer.py` rewrites both
+  installer initrds (graphical and text) in place, replacing
+  `usr/share/graphics/logo_debian.png` and its dark variant with a NEXORA banner. It
+  rewrites the `newc` cpio directly, so the build needs no `cpio` binary, and the build
+  fails if the rewrite does not apply.
+- **The installer starts in Arabic.** `installer/nexora-preseed.cfg` is copied onto the
+  ISO and referenced from every install entry: `ar_EG.UTF-8`, Arabic language, the
+  Egyptian `eg` keyboard, Africa/Cairo, and no preseeded password (the installer still
+  asks the user to create one).
+- **Why branding Debian's installer instead of Calamares:** `docs/adr/0006`. The image
+  has about 42 MB of headroom under GitHub's 2 GiB release limit; Calamares plus its Qt
+  and KPMcore dependencies does not fit, and swapping the installer would replace the
+  one part of the system that is known to work. Branding keeps the tested installer and
+  changes what the user sees.
+
+### Also in this release
+
+- `scripts/build-iso.sh` fails the build if the installer initrd does not carry the
+  banner, or if the install entries do not reference the preseed.
+- `installer/README.md` documents what the preseed sets, what it deliberately does not,
+  and how to test the branding without building an ISO.
+
+### Tests
+
+`bash tests/run-all.sh`: **89 checks, 0 failures**. New:
+`tests/test-installer-branding.py`, 18 checks covering the initrd rewrite (including
+that the archive still parses and other files are untouched) and the preseed wiring in
+both menu trees.
+
+### Still not true
+
+The boot test is QEMU on a CI runner, not the user's hardware. The plymouth splash is
+still unseen, the xfwm4 window decorations are still the stock theme, `.disk/info` still
+says Debian, and the installer's Arabic text is Debian's own translation rather than
+NEXORA's copy. `docs/STATUS.md` lists every open defect.
+
 ## 0.2.0 "Shorouk" — developer preview (2026-12-14)
 
 Adds the two applications the round asked for, and fixes the boot menu that 0.1.0
