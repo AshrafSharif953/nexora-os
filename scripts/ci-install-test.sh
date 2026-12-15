@@ -23,7 +23,7 @@ set -uo pipefail
 ISO="${1:?usage: ci-install-test.sh <iso> [outdir]}"
 OUT="${2:-dist/install-evidence}"
 mkdir -p "$OUT"
-INSTALL_WAIT="${NEXORA_INSTALL_MAX_WAIT:-3300}"
+INSTALL_WAIT="${NEXORA_INSTALL_MAX_WAIT:-3000}"
 BOOT_WAIT="${NEXORA_BOOT_MAX_WAIT:-900}"
 
 ACCEL=""
@@ -179,8 +179,8 @@ while [ "$waited" -lt "$INSTALL_WAIT" ]; do
     waited=$((waited + 20))
     step=$((step + 1))
     shoot "$SOCK" "$OUT/install-step-$(printf '%02d' "$step").png" 2>/dev/null || true
-    if grep -qi "Installation complete" "$LOG" 2>/dev/null; then
-        echo "the installer reported that it finished after ${waited}s"
+    if grep -q "NEXORA-INSTALL-COMPLETE" "$LOG" 2>/dev/null; then
+        echo "the installer reached its last step after ${waited}s"
         install_ok=1
         break
     fi
@@ -203,34 +203,102 @@ fi
 [ "$install_ok" -eq 1 ] || echo "FAIL: the install did not report completion"
 
 # ------------------------------------------------------- phase 2: boot what was installed
+# The installed system is driven over a serial socket, not the emulated keyboard: with
+# console=tty0 in the installer the guest's keyboard belongs to the screen, while a serial
+# getty (enabled by the unattended profile) answers on the line.
 echo "== phase 2: boot the installed system"
 SOCK="$OUT/mon-installed.sock"
+SERIAL="$OUT/serial-installed.sock"
 LOG="$OUT/serial-installed.log"
-rm -f "$SOCK" "$LOG"
+rm -f "$SOCK" "$SERIAL" "$LOG"
 qemu-system-x86_64 \
     -m 3072 -smp 2 $ACCEL \
     -drive "file=$DISK,format=qcow2,if=virtio,cache=unsafe" \
     -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
     -display none -vga std \
-    -serial "file:$LOG" \
+    -serial "unix:$SERIAL,server,nowait" \
     -monitor "unix:$SOCK,server,nowait" \
     -no-reboot -no-shutdown \
     > "$OUT/qemu-installed.out" 2>&1 &
 PID=$!
 
 boot_ok=0
-if wait_for "$LOG" "$BOOT_WAIT" "login:" "Reached target Multi-User"; then
-    sleep 10
-    shoot "$SOCK" "$OUT/installed-login.png" 2>/dev/null && boot_ok=1
-    # log in over the serial console and prove the account the installer created works
-    monitor "$SOCK" "sendkey n" "sendkey e" "sendkey x" "sendkey o" "sendkey r" "sendkey a" "sendkey ret"
-    sleep 8
-    monitor "$SOCK" "sendkey n" "sendkey e" "sendkey x" "sendkey o" "sendkey r" "sendkey a" "sendkey ret"
-    sleep 8
-    shoot "$SOCK" "$OUT/installed-shell.png" 2>/dev/null || true
-    if grep -qi "nexora@" "$LOG" 2>/dev/null; then
-        echo "logged in to the installed system as nexora"
-        boot_ok=2
+python3 - "$SERIAL" "$LOG" "$OUT" <<'PY'
+import os, socket, sys, time
+
+serial_path, log_path, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
+deadline = time.time() + 900
+log = open(log_path, "wb", buffering=0)
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+while time.time() < deadline:
+    try:
+        s.connect(serial_path)
+        break
+    except OSError:
+        time.sleep(2)
+else:
+    print("FAIL: could not open the serial socket")
+    sys.exit(1)
+
+buf = b""
+
+
+def pump(seconds):
+    global buf
+    end = time.time() + seconds
+    s.settimeout(1.0)
+    while time.time() < end:
+        try:
+            data = s.recv(65536)
+        except (socket.timeout, OSError):
+            continue
+        if not data:
+            break
+        buf += data
+        log.write(data)
+    return buf.decode("utf-8", "replace")
+
+
+def wait_for(needle, seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        text = pump(3)
+        if needle in text:
+            return True
+    return False
+
+
+if not wait_for("login:", 900):
+    print("FAIL: no login prompt on the serial console")
+    sys.exit(1)
+print("reached: 'login:' on the serial console")
+time.sleep(2)
+s.sendall(b"nexora\n")
+if not wait_for("assword", 120):
+    print("FAIL: no password prompt")
+    sys.exit(1)
+s.sendall(b"nexora\n")
+if not wait_for("nexora@", 180):
+    print("FAIL: the account the installer created did not log in")
+    sys.exit(1)
+print("logged in to the installed system as nexora")
+s.sendall(b"uname -r; head -2 /etc/os-release; df -h / | tail -1\n")
+time.sleep(5)
+text = pump(5)
+open(os.path.join(outdir, "installed-session.txt"), "w").write(text)
+print("PASS")
+PY
+login_rc=$?
+
+if [ "$login_rc" -eq 0 ]; then
+    boot_ok=2
+    sleep 3
+    shoot "$SOCK" "$OUT/installed-login.png" 2>/dev/null || true
+else
+    # the disk may still have reached a login prompt even if the automated login failed
+    if grep -q "login:" "$LOG" 2>/dev/null; then
+        boot_ok=1
+        shoot "$SOCK" "$OUT/installed-login.png" 2>/dev/null || true
     fi
 fi
 save_tail "$LOG" "$OUT/serial-installed-tail.txt"

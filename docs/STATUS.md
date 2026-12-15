@@ -11,7 +11,7 @@
 | ISO هجين من Debian 13 (trixie) يُبنى على GitHub Actions | 0.2.0 في السجل أدناه؛ 0.3.0 هو التشغيل 7 |
 | **اختبار الإقلاع في CI** (جديد في 0.3.0) | وظيفة منفصلة عن النشر: تُقلع الـISO في QEMU، تضغط Enter على قائمة الإقلاع، وتنتظر رسائل النواة ثم وصول userspace على الـserial console (حد 20 دقيقة)، ثم تُقلع مُدخل التثبيت وتصوّر شاشته. الشاشات وآخر 100 سطر من كل لوج في `nexora-os-boot-evidence`. **النتيجة تُسجَّل هنا ولا تمنع النشر** — القرار في القسم «اختبار الإقلاع» أدناه |
 | **مركز الأمان** (جديد في 0.4.0) | تطبيق GTK للقراءة فقط: التحديثات، الجدار الناري، تشفير القرص، المنافذ المستمِعة، الحسابات وصلاحياتها، وسجل الدخول — كلها من النظام الحقيقي. إجراء واحد فقط (تشغيل/إيقاف الجدار الناري) بموافقة صريحة في النافذة ثم `pkexec` عبر مساعد بقائمة بيضاء: 45 فحصًا |
-| **هوية نكسورا في المثبّت** (جديد في 0.3.0) | `scripts/brand-installer.py` يستبدل شعار دبيان داخل initrd المثبّت الرسومي (initrd النصّي لا شعار فيه، ويُترك كما هو)، و`installer/nexora-preseed.cfg` يُحقن داخل initrd المثبّت نفسه (d-i يقرأه قبل تركيب القرص) فيضبط العربية ولوحة `eg` والقاهرة. 21 فحصًا، والبناء يفشل لو لم يُستبدل الشعار أو لم يُوصَّل الـpreseed |
+| **هوية نكسورا في المثبّت** (0.3.0، ورسومي بالعربي من 0.4.0) | `scripts/brand-installer.py` يستبدل شعار دبيان داخل initrd المثبّت الرسومي (initrd النصّي لا شعار فيه، ويُترك كما هو)، و`installer/nexora-preseed.cfg` يُحقن داخل initrd المثبّت نفسه (d-i يقرأه قبل تركيب القرص) فيضبط العربية ولوحة `eg` والقاهرة. 21 فحصًا، والبناء يفشل لو لم يُستبدل الشعار أو لم يُوصَّل الـpreseed |
 | عربي أولًا: `ar_EG.UTF-8`، لوحة مفاتيح `eg,us`، القاهرة | `verify-iso.sh` يفحص المحتوى داخل الـsquashfs |
 | الهوية: شعار، خلفية، ثيم GTK، شاشة دخول، شاشة إقلاع | `verify-iso.sh` يفحص وجود الملفات |
 | مساعد نكسورا | عميل المزوّد + التاريخ + إدارة السياق مُختبرة مقابل Ollama وهمي ومزوّد OpenAI وهمي: 23 فحصًا |
@@ -32,6 +32,7 @@
 
 متجر التطبيقات · Developer Studio · Data Lab · مستودع حزم نكسورا · التحديثات الآلية ·
 حزم `.deb` خاصة بنكسورا.
+| **المثبّت رسومي وبالعربي افتراضيًا** (جديد في 0.4.0) | صورة الشاشة من اختبار الإقلاع: شعار نكسورا أعلى الشاشة، العنوان «اكتشاف عتاد الشبكة»، النص محاذى لليمين، والأزرار «استمر / رجوع» بترتيب من اليمين لليسار. اللغة العربية تُختار من الـpreseed، فلا يظهر سؤال اللغة أصلًا |
 
 ## العيوب المفتوحة
 
@@ -46,7 +47,7 @@
 | 10 | الهامش تحت سقف 2 جيجابايت ضيّق (‏41.8 ميجابايت في 0.2.0)؛ أي إضافة كبيرة تحتاج حذف غيرها | قيد | مسجّل، والبناء يفشل عند تجاوز السقف |
 | 11 | واجهات GTK لا يختبرها أي اختبار آلي؛ صورة الإقلاع تُثبت أنها تُرسم، لا أنها تعمل | بنيوية | مسجّل |
 | 12 | اختبار الإقلاع يعمل داخل QEMU على الـrunner، وقد يعمل بمحاكاة كاملة بلا `/dev/kvm`؛ عندها يكون أبطأ بكثير وقد يصل للحد الزمني | متوسطة | مُقاس: التشغيل 8 طبع `accelerator: tcg (no /dev/kvm ...)`، والحد 20 دقيقة. النتيجة تُسجَّل ولا تمنع النشر |
-| 13 | المثبّت الرسومي رجع للمقدّمة النصّية في اختبار الإقلاع (`Framebuffer not available`)، وأول شاشة فيه ما زالت «Select a language» بالإنجليزية رغم أن `preseed.cfg` موجود داخل الـinitrd | عالية | في 0.4.0: ترتيب `console=` في مدخلات التثبيت صار `ttyS0` ثم `tty0` (آخر console هو `/dev/console`، ومنه يختار d-i مقدمته)، وأُضيف مؤشّر `NEXORA-PRESEED-LOADED` على الـserial يُثبت من اللوج أن الـpreseed قُرئ. النتيجة في سجل البناء أدناه |
+| 13 | المثبّت الرسومي كان يرجع للمقدّمة النصّية (`Framebuffer not available`)، والمقدّمة النصّية لا تستطيع رسم العربي أصلًا | عالية | **أُصلح ومُتحقَّق منه بالصورة** (التشغيل 15): مدخلات التثبيت بقت `console=tty0` وحدها، لأن d-i مع وجود preseed في الـinitramfs يشغّل مثبّتًا واحدًا على الكونسول المفضّل، والكونسول التسلسلي كان يكسب فيختار المقدّمة النصّية. الـpreseed بقى يشغّل `modprobe bochs` وينتظر `/dev/fb0` ويكتب `NEXORA-FRAMEBUFFER-OK`، والمثبّت بقى رسوميًا وبالعربي كما في صورة الاختبار |
 
 ## سجل البناء
 
@@ -90,7 +91,7 @@ Last updated: 2026-12-14. This file is the single source of truth.
 | A hybrid ISO from Debian 13 (trixie), built by GitHub Actions | 0.2.0 in the build log below; 0.3.0 is run 7 |
 | **Boot test in CI** (new in 0.3.0) | A job separate from publishing: it boots the ISO in QEMU, presses Enter on the boot menu, waits for kernel output and then userspace on the serial console (20 minute budget), then boots the installer entry and screenshots it. The screenshots and the last 100 lines of each serial log are in the `nexora-os-boot-evidence` artifact. **The result is recorded here; it does not gate the release** — see "The boot test" below |
 | **Security Centre** (new in 0.4.0) | A read-only GTK application: updates, firewall, disk encryption, listening sockets, accounts and their privileges, and the login record, all read from the real system. One action only (turn the firewall on or off) with explicit confirmation in the window and then `pkexec` through a whitelisted helper: 45 checks |
-| **NEXORA identity in the installer** (new in 0.3.0) | `scripts/brand-installer.py` replaces the Debian banner inside the graphical installer's initrd (the text installer's initrd has no banner and is left as it is), and `installer/nexora-preseed.cfg` is injected into the installer initrd itself (d-i reads it before the CD is mounted), setting Arabic, the `eg` keyboard and Cairo. 21 checks; the build fails if the banner is not replaced or the preseed is not wired in |
+| **NEXORA identity in the installer** (0.3.0, graphical and Arabic since 0.4.0) | `scripts/brand-installer.py` replaces the Debian banner inside the graphical installer's initrd (the text installer's initrd has no banner and is left as it is), and `installer/nexora-preseed.cfg` is injected into the installer initrd itself (d-i reads it before the CD is mounted), setting Arabic, the `eg` keyboard and Cairo. 21 checks; the build fails if the banner is not replaced or the preseed is not wired in |
 | Arabic first: `ar_EG.UTF-8`, `eg,us` keyboard, Cairo | `verify-iso.sh` reads the contents of the squashfs |
 | Identity: logo, wallpaper, GTK theme, login screen, boot splash | `verify-iso.sh` asserts the files are inside the image |
 | NEXORA Assistant | Provider client, history and context trimming tested against a fake Ollama and a fake OpenAI-compatible server: 23 checks |
@@ -111,6 +112,7 @@ Last updated: 2026-12-14. This file is the single source of truth.
 
 App store · Developer Studio · Data Lab · NEXORA package repository · automatic
 updates · NEXORA `.deb` packages.
+| **Installer graphical and Arabic by default** (new in 0.4.0) | The boot-test screenshot: the NEXORA banner at the top, the heading "اكتشاف عتاد الشبكة", right-aligned Arabic text, and the "استمر / رجوع" buttons laid out right to left. The language comes from the preseed, so the language question never appears |
 
 ## Open defects
 
@@ -125,7 +127,7 @@ updates · NEXORA `.deb` packages.
 | 10 | Headroom under the 2 GiB cap is thin (41.8 MB at 0.2.0): any large addition needs something removed | constraint | Recorded; the build fails when the cap is crossed |
 | 11 | No automated test exercises a GTK interface; the boot screenshot shows it renders, not that it works | structural | Recorded |
 | 12 | The boot test runs inside QEMU on the runner and may run fully emulated without `/dev/kvm`, where it is far slower and could hit its timeout | medium | Measured: run 8 printed `accelerator: tcg (no /dev/kvm ...)`, and the budget is 20 minutes. The result is recorded, not gating |
-| 13 | In the boot test the graphical installer fell back to the text frontend (`Framebuffer not available`), and its first screen was still "Select a language" in English even though `preseed.cfg` is verifiably inside the initrd | high | In 0.4.0: the `console=` order in the install entries is now `ttyS0` then `tty0` (the last console is `/dev/console`, and d-i picks its front end from it), and a `NEXORA-PRESEED-LOADED` marker is written to the serial line so the log proves whether the preseed was read. The result is in the build log below |
+| 13 | The graphical installer used to fall back to the text frontend (`Framebuffer not available`), and the text frontend cannot draw Arabic at all | high | **Fixed and proven with a screenshot** (run 15): the install entries now carry `console=tty0` alone, because d-i with a preseed in the initramfs runs a single installer on the preferred console and the serial console was winning, which selects the text front end. The preseed loads `bochs`, waits for `/dev/fb0` and writes `NEXORA-FRAMEBUFFER-OK`, and the installer is graphical and in Arabic in the test screenshot |
 
 ## Build log
 
