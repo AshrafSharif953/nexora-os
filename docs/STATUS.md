@@ -80,6 +80,8 @@
 
 | 21 (0.6.0) | **نجح بالكامل** (التشغيل 49558935890، de3ec2f): 2,107,736,064 بايت (2010.1 ميجابايت، تحت سقف 2048)، sha256 `3cf2d86d…`، والوظائف الأربع نجحت. نزّلت الـISO المنشور وحسبت بصمته فطابقت `SHA256SUMS`. اختبار التثبيت PASS (تثبيت، إقلاع القرص، دخول، `qemu-img check`: No errors)، وصورة سطح المكتب تُظهر خلفية نكسورا وأيقونات مختبر البيانات ومدير النظام ومركز الأمان، ولوج الخلفية من النظام المثبّت يبيّن خصائص `/backdrop/screen0/monitorVirtual-1/workspace0..3` |
 
+| 22 (0.7.0) | **نجح بالكامل** (التشغيل 49575441579، 10eb081): الوظائف الأربع نجحت. خطاف التنحيف طبع الأرقام في لوج البناء: 3355 ميجابايت قبل التنحيف و2798 بعده (557 ميجابايت أقل: فهارس apt 156، ترجمات اللغات غير المستخدمة 188، التوثيق وman 58، برامج ثابتة لكرت شبكات خادم 154، متفرقات 1). الـISO نزل من 2,107,736,064 إلى **1,984,790,528 بايت** (1892.8 ميجابايت، أقل بـ117.2)، والمساحة الفاضلة تحت السقف بقت 155.2 ميجابايت بدل 37.6. sha256 `9b78195b…`، ونزّلت الـISO وحسبت بصمته فطابقت `SHA256SUMS`. اختبار الإقلاع PASS، واختبار التثبيت PASS (تثبيت، إقلاع، دخول، `qemu-img check`: No errors)، وشاشة الدخول في الجلسة الحية عربية بالكامل بعد التنحيف، وصورة سطح المكتب المثبّت تُظهر الخلفية والأيقونات |
+
 ## اختبار الإقلاع
 
 قرار 0.3.0: **اختبار الإقلاع لا يمنع النشر.** النشر يعتمد على البناء وعلى `verify-iso.sh`
@@ -183,6 +185,8 @@ updates · NEXORA `.deb` packages.
 | 20 (0.5.1) | **Fully succeeded** (run 49544098419, 075644d): 2,105,671,680 bytes, sha256 `6a727bcf248ec45a973fe2e52939b114395855d98d639cdde064ae62fce45480`; I downloaded the published ISO myself and its checksum matches `SHA256SUMS`. Boot test PASS, install test PASS (install completed, the disk booted, login succeeded, `qemu-img check`: no errors). The `nexora-set-wallpaper` log from the installed system shows it set `/backdrop/screen0/monitorVirtual-1/workspace0..3/last-image`, and the desktop screenshot shows the NEXORA wallpaper |
 
 | 21 (0.6.0) | **Fully succeeded** (run 49558935890, de3ec2f): 2,107,736,064 bytes (2010.1 MiB, under the 2048 MiB cap), sha256 `3cf2d86d…`, and all four jobs passed. I downloaded the published ISO and its checksum matches `SHA256SUMS`. Install test PASS (install, disk boot, login, `qemu-img check`: no errors); the desktop screenshot shows the NEXORA wallpaper and the Data Lab, System Manager and Security Centre launchers, and the wallpaper log from the installed system lists the `/backdrop/screen0/monitorVirtual-1/workspace0..3` properties |
+
+| 22 (0.7.0) | **Fully succeeded** (run 49575441579, 10eb081): all four jobs passed. The slim hook printed its measurements in the build log: 3355 MiB before pruning and 2798 after (557 MiB less: apt indexes 156, catalogs for unused languages 188, documentation and man pages 58, server-network-card firmware 154, leftovers 1). The ISO went from 2,107,736,064 to **1,984,790,528 bytes** (1892.8 MiB, 117.2 less), and the headroom under the cap went from 37.6 to 155.2 MiB. sha256 `9b78195b…`; I downloaded the ISO and its checksum matches `SHA256SUMS`. Boot test PASS, install test PASS (install, boot, login, `qemu-img check`: no errors), the live login screen is fully Arabic after the pruning, and the installed desktop screenshot shows the wallpaper and the launchers |
 
 ## The boot test
 
