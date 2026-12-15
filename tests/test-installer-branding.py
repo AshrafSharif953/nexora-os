@@ -191,8 +191,9 @@ def main():
         isolinux = open(os.path.join(binary, "isolinux", "install.cfg")).read()
         check("install entry references the preseed",
               "preseed/file=/preseed.cfg" in isolinux, isolinux)
-        check("install entry keeps the serial console for the boot test",
-              "console=ttyS0,115200" in isolinux, isolinux)
+        check("install entry runs on the virtual console, not the serial line",
+              "console=tty0" in isolinux and "console=ttyS0" not in isolinux,
+              "the text front end cannot draw Arabic; a serial console makes d-i pick it")
 
         # the build guard must look for the same path the hook writes, or a build fails on
         # a correct ISO (it did, once)
@@ -209,8 +210,10 @@ def main():
         check("install entry for the unattended install exists",
               "label nexora-auto" in isolinux and
               "preseed/file=/preseed-auto.cfg" in isolinux, isolinux[-400:])
-        check("the unattended entry keeps the serial console",
-              "console=ttyS0,115200" in isolinux.split("label nexora-auto")[-1], isolinux[-300:])
+        auto_block = isolinux.split("label nexora-auto")[-1]
+        check("the unattended entry also runs on the virtual console",
+              "console=tty0" in auto_block and "console=ttyS0" not in auto_block,
+              auto_block[-300:])
 
         grub = open(os.path.join(binary, "boot", "grub", "install_start.cfg")).read()
         check("grub install entry references the preseed",

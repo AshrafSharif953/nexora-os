@@ -72,14 +72,16 @@ for cfg in "$ROOT"/isolinux/install.cfg \
            "$ROOT"/boot/grub/install_start.cfg; do
     [ -f "$cfg" ] || continue
     # Kernel parameters go before the "---" separator, d-i parameters after it.
-    # The order of the console= parameters matters: /dev/console is the last one, and
-    # debian-installer picks its front end from that console. With the serial console
-    # last (the order the live entry uses, so the boot test can read the kernel log),
-    # d-i ran the text installer on the serial line and reported "Framebuffer not
-    # available; disabling graphical frontend". With tty0 last, the installer draws on
-    # the framebuffer, which is the screen a person installing the system actually sees.
-    # Kernel messages still go to both consoles, so the serial log survives.
-    sed -i 's| -\{3\}| console=ttyS0,115200 console=tty0 ---|g' "$cfg"
+    #
+    # Only console=tty0 here, and deliberately no serial console. With a preseed in the
+    # initramfs, d-i's reopen-console drops to "simple mode": it runs one installer, on the
+    # console the kernel marks preferred. A serial console in that list wins, the installer
+    # then runs on the serial line, and the text front end is chosen - which cannot display
+    # Arabic at all (its language list is filtered to what the console font can draw). With
+    # tty0 alone the installer runs on the virtual console and the GTK front end comes up.
+    # The preseed still writes its markers to /dev/ttyS0 directly, so the serial log keeps
+    # the evidence without being the console.
+    sed -i 's| -\{3\}| console=tty0 ---|g' "$cfg"
     sed -i 's|\(---[[:space:]]\)|\1preseed/file=/preseed.cfg |g' "$cfg"
     if grep -q 'preseed/file=/preseed.cfg' "$cfg"; then
         echo "NEXORA: preseed wired into $cfg"
@@ -102,7 +104,7 @@ label nexora-auto
 	menu label Install NEXORA OS (unattended)
 	linux /install/gtk/vmlinuz
 	initrd /install/gtk/initrd.gz
-	append vga=788 auto=true priority=critical console=ttyS0,115200 console=tty0 --- preseed/file=/preseed-auto.cfg quiet
+	append vga=788 auto=true priority=critical console=tty0 --- preseed/file=/preseed-auto.cfg quiet
 AUTOENTRY
         echo "NEXORA: unattended install entry added (label nexora-auto)"
     fi
@@ -112,7 +114,7 @@ AUTOENTRY
             cat >> "$grubcfg" <<'AUTOGRUB'
 
 menuentry "Install NEXORA OS (unattended)" {
-	linux	/install/gtk/vmlinuz vga=788 auto=true priority=critical console=ttyS0,115200 console=tty0 --- preseed/file=/preseed-auto.cfg quiet
+	linux	/install/gtk/vmlinuz vga=788 auto=true priority=critical console=tty0 --- preseed/file=/preseed-auto.cfg quiet
 	initrd	/install/gtk/initrd.gz
 }
 AUTOGRUB
