@@ -75,6 +75,8 @@
 | 19 (0.5.0) | **نجحت الوظائف الأربع** (التشغيل 49534784581، 7156814): 2,105,671,680 بايت، sha256 `2f902340…`، واختبار التثبيت سجّل PASS في التقييمات الثلاثة. لكن صورة سطح المكتب في النظام المثبّت أظهرت خلفية XFCE الافتراضية، فالعيب 14 كان لا يزال قائمًا: ملف الإعداد كان باسم خاطئ والسكربت لا ينشئ خصائص |
 | 20 (0.5.1) | **نجح بالكامل** (التشغيل 49544098419، 075644d): 2,105,671,680 بايت، sha256 `6a727bcf248ec45a973fe2e52939b114395855d98d639cdde064ae62fce45480`، ونزّلت الـISO المنشور بنفسي وحسبت بصمته فطابقت `SHA256SUMS`. اختبار الإقلاع PASS، واختبار التثبيت PASS (التثبيت اكتمل، القرص أقلع، الدخول نجح، `qemu-img check`: No errors). لوج `nexora-set-wallpaper` من النظام المثبّت يبيّن أنه ضبط `/backdrop/screen0/monitorVirtual-1/workspace0..3/last-image`، وصورة سطح المكتب تُظهر خلفية نكسورا |
 
+| 21 (0.6.0) | **نجح بالكامل** (التشغيل 49558935890، de3ec2f): 2,107,736,064 بايت (2010.1 ميجابايت، تحت سقف 2048)، sha256 `3cf2d86d…`، والوظائف الأربع نجحت. نزّلت الـISO المنشور وحسبت بصمته فطابقت `SHA256SUMS`. اختبار التثبيت PASS (تثبيت، إقلاع القرص، دخول، `qemu-img check`: No errors)، وصورة سطح المكتب تُظهر خلفية نكسورا وأيقونات مختبر البيانات ومدير النظام ومركز الأمان، ولوج الخلفية من النظام المثبّت يبيّن خصائص `/backdrop/screen0/monitorVirtual-1/workspace0..3` |
+
 ## اختبار الإقلاع
 
 قرار 0.3.0: **اختبار الإقلاع لا يمنع النشر.** النشر يعتمد على البناء وعلى `verify-iso.sh`
@@ -173,6 +175,8 @@ updates · NEXORA `.deb` packages.
 | 18 (0.4.0) | **Fully succeeded** (run 49508125818, 9fb17ad): graphical Arabic installer, unattended install completed after 1020 s, `qemu-img check` reports no errors, the installed system booted to the NEXORA login screen, and the install job recorded PASS on all three verdicts. The serial session from the installed system: the login banner reads `NEXORA OS 0.4.0 (fajr)`, `nexora login: nexora`, the password prompt is Arabic ("كلمة السر"), then `nexora@nexora:~$`, `uname -r` gives `6.12.121+deb13-amd64`, `/etc/os-release` says `PRETTY_NAME="NEXORA OS 0.4.0 (fajr)"`, and the disk is `/dev/vda1 12G with 3.5G used` |
 | 19 (0.5.0) | **All four jobs succeeded** (run 49534784581, 7156814): 2,105,671,680 bytes, sha256 `2f902340…`, and the install test recorded PASS on all three verdicts. But the desktop screenshot in the installed system showed the stock Xfce wallpaper, so defect 14 was still open: the config file was misnamed and the script never created properties |
 | 20 (0.5.1) | **Fully succeeded** (run 49544098419, 075644d): 2,105,671,680 bytes, sha256 `6a727bcf248ec45a973fe2e52939b114395855d98d639cdde064ae62fce45480`; I downloaded the published ISO myself and its checksum matches `SHA256SUMS`. Boot test PASS, install test PASS (install completed, the disk booted, login succeeded, `qemu-img check`: no errors). The `nexora-set-wallpaper` log from the installed system shows it set `/backdrop/screen0/monitorVirtual-1/workspace0..3/last-image`, and the desktop screenshot shows the NEXORA wallpaper |
+
+| 21 (0.6.0) | **Fully succeeded** (run 49558935890, de3ec2f): 2,107,736,064 bytes (2010.1 MiB, under the 2048 MiB cap), sha256 `3cf2d86d…`, and all four jobs passed. I downloaded the published ISO and its checksum matches `SHA256SUMS`. Install test PASS (install, disk boot, login, `qemu-img check`: no errors); the desktop screenshot shows the NEXORA wallpaper and the Data Lab, System Manager and Security Centre launchers, and the wallpaper log from the installed system lists the `/backdrop/screen0/monitorVirtual-1/workspace0..3` properties |
 
 ## The boot test
 
