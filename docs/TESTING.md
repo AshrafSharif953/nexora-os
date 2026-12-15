@@ -8,7 +8,7 @@ tests). Nothing in this file is a plan; results are what the commands printed.
 bash tests/run-all.sh
 ```
 
-Last run: **94 checks, 0 failures, exit 0.**
+Last run: **139 checks, 0 failures, exit 0.**
 
 | test | what it proves | result |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ Last run: **94 checks, 0 failures, exit 0.**
 | `tests/test-assistant-client.py` | the assistant's provider client and its history/context layer, against a fake Ollama and a fake OpenAI-compatible server | OK, 23 checks |
 | `tests/test-system-manager.py` | the system manager's data collection on the real host, its privilege policy, and the privileged helper's argument validation | OK, 25 checks |
 | `tests/test-installer-branding.py` | the installer initrd is rewritten in place and stays a valid archive, the banner really is NEXORA's, and the preseed reaches both menu trees | OK, 21 checks |
+| `tests/test-security-centre.py` | every security check answers from the real system or says why it cannot, and the privileged helper refuses everything outside its one command | OK, 45 checks |
 
 ## What each test actually does
 
@@ -97,6 +98,33 @@ tree the way live-build does:
 - an initrd that carries no banner at all (the text installer's) is left byte-for-byte
   untouched and does not fail the hook.
 
+### `test-security-centre.py` (45 checks)
+
+Runs the Security Centre's own functions against the machine the test runs on, then
+attacks its privileged helper:
+
+- `--self-test` runs with no display and no GTK, and prints all six sections;
+- the firewall state is one of `active` / `inactive` / `unknown` and always carries the
+  evidence line it was decided from (`ufw: ENABLED=no, service inactive`, or the nftables
+  rule count);
+- updates returns an integer count or an explicit `None`, and reports the age of the
+  package lists;
+- encryption counts real `crypto_LUKS` devices from `lsblk` and says so when there are
+  none instead of pretending;
+- every open-port entry has a protocol and a numeric port;
+- the account list includes the user running the test, with uid and sudo membership;
+- the login record is either entries or a stated reason;
+- `snapshot()` carries exactly the six sections;
+- `requires_confirmation()` is true for both firewall actions, false for no action and
+  false for an unknown one;
+- `helper_argv()` starts with `pkexec`, keeps the helper path and each argument separate,
+  and contains no shell metacharacter;
+- the helper accepts its two commands and refuses ten others: no arguments, an extra
+  argument, `firewall-enable now`, `ufw enable`, `firewall-enable; rm -rf /`, `$(id)`,
+  `../../etc/passwd`, `install nmap`, `firewall-disable --force`, and `FIREWALL-ENABLE`;
+- the helper refuses to act as a non-root user (exit 3);
+- the application source references no offensive tooling.
+
 ## The boot test (CI)
 
 `scripts/ci-boot-test.sh` runs as its own job, **not** between the build and the publish:
@@ -119,7 +147,10 @@ Two runs, each bounded:
 
 The job needs no ffmpeg: the script converts QEMU's PPM screendumps to PNG itself. It always
 saves the last 100 lines of each serial log into the artifact, so a failure is read off the
-log instead of guessed at.
+log instead of guessed at, and for the installer run it prints two explicit verdicts:
+whether the `NEXORA-PRESEED-LOADED` marker reached the serial console (so the preseed was
+really read), and whether debian-installer complained about a missing framebuffer (so the
+frontend that ran is known from the log, not assumed).
 
 ## Build-time verification (CI)
 

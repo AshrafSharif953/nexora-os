@@ -13,8 +13,8 @@ set -euo pipefail
 BUILD="${1:-build}"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 INC="$SRC/$BUILD/config/includes.chroot"
-VER="${NEXORA_VERSION:-0.1.0}"
-CODENAME="${NEXORA_CODENAME:-nawah}"
+VER="${NEXORA_VERSION:-0.4.0}"
+CODENAME="${NEXORA_CODENAME:-fajr}"
 INSTALLER="${NEXORA_INSTALLER:-live}"
 
 [ -d "$SRC/$BUILD/config" ] || { echo "stage-branding: $BUILD/config not found (run build-iso.sh)"; exit 1; }
@@ -85,6 +85,9 @@ install -m 0755 "$SRC/system-manager/nexora-system/nexora-system.py" "$INC/usr/l
 install -m 0644 "$SRC/system-manager/nexora-system/nexora-system.desktop" "$INC/usr/share/applications/nexora-system.desktop"
 mkdir -p "$INC/usr/local/libexec"
 install -m 0755 "$SRC/system-manager/nexora-system/nexora-system-helper" "$INC/usr/local/libexec/nexora-system-helper"
+install -m 0755 "$SRC/cybersecurity/nexora-security/nexora-security.py" "$INC/usr/local/bin/nexora-security"
+install -m 0644 "$SRC/cybersecurity/nexora-security/nexora-security.desktop" "$INC/usr/share/applications/nexora-security.desktop"
+install -m 0755 "$SRC/cybersecurity/nexora-security/nexora-security-helper" "$INC/usr/local/libexec/nexora-security-helper"
 install -m 0644 "$SRC/cybersecurity/nexora-security-check/nexora-security-check.desktop" "$INC/usr/share/applications/nexora-security-check.desktop"
 
 # ---- installer ----

@@ -71,8 +71,15 @@ for cfg in "$ROOT"/isolinux/install.cfg \
            "$ROOT"/boot/grub/install.cfg \
            "$ROOT"/boot/grub/install_start.cfg; do
     [ -f "$cfg" ] || continue
-    # kernel parameters go before the "---" separator, d-i parameters after it
-    sed -i 's| -\{3\}| console=tty0 console=ttyS0,115200 ---|g' "$cfg"
+    # Kernel parameters go before the "---" separator, d-i parameters after it.
+    # The order of the console= parameters matters: /dev/console is the last one, and
+    # debian-installer picks its front end from that console. With the serial console
+    # last (the order the live entry uses, so the boot test can read the kernel log),
+    # d-i ran the text installer on the serial line and reported "Framebuffer not
+    # available; disabling graphical frontend". With tty0 last, the installer draws on
+    # the framebuffer, which is the screen a person installing the system actually sees.
+    # Kernel messages still go to both consoles, so the serial log survives.
+    sed -i 's| -\{3\}| console=ttyS0,115200 console=tty0 ---|g' "$cfg"
     sed -i 's|\(---[[:space:]]\)|\1preseed/file=/preseed.cfg |g' "$cfg"
     if grep -q 'preseed/file=/preseed.cfg' "$cfg"; then
         echo "NEXORA: preseed wired into $cfg"

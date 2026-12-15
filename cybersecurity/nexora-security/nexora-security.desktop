@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA Security Centre
+Name[ar]=مركز الأمان نكسورا
+Comment=Security posture: firewall, updates, encryption, ports, accounts
+Comment[ar]=حالة الأمان: الجدار الناري والتحديثات والتشفير والمنافذ والحسابات
+Exec=/usr/local/bin/nexora-security
+Icon=security-high
+Terminal=false
+Categories=System;Security;Settings;
+Keywords=security;firewall;updates;encryption;ports;accounts;
+StartupNotify=true

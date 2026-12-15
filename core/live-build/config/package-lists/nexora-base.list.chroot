@@ -15,6 +15,7 @@ nano
 pkexec
 sudo
 tzdata
+ufw
 vim-tiny
 xdg-user-dirs
 xdg-utils

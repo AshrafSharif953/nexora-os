@@ -276,6 +276,16 @@ if wait_for_screen "$SOCK" 600; then
 else
     echo "FAIL: the boot menu never appeared for the installer run"
 fi
+if grep -q "NEXORA-PRESEED-LOADED" "$LOG" 2>/dev/null; then
+    echo "preseed: the installer read /preseed.cfg (marker in the serial log)"
+else
+    echo "preseed: NO MARKER in the serial log, the installer did not read /preseed.cfg"
+fi
+if grep -qi "Framebuffer not available" "$LOG" 2>/dev/null; then
+    echo "frontend: text (d-i reported no framebuffer)"
+else
+    echo "frontend: graphical (no framebuffer complaint in the log)"
+fi
 save_tail "$LOG" "$OUT/serial-installer-tail.txt"
 kill "$PID" 2>/dev/null
 wait "$PID" 2>/dev/null

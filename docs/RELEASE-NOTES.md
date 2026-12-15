@@ -1,5 +1,56 @@
 # Release notes
 
+## 0.4.0 "Fajr" — developer preview (2026-12-15)
+
+### The Security Centre is a real application now
+
+`cybersecurity/nexora-security/` is a GTK3 application with four tabs, and it reads
+everything from the machine it runs on:
+
+- **Overview** — the firewall (state and the evidence it was decided from), pending
+  updates with the age of the package lists, and whether any disk is LUKS-encrypted.
+- **Network** — every listening socket, with protocol, address and port.
+- **Accounts** — human accounts with their uid and sudo membership, and the login record.
+- **Actions** — the one thing it can change: turn the host firewall on or off.
+
+A check that cannot be answered says why (`no firewall tool installed`, `login record
+unavailable: wtmp has no readable login records`) instead of showing a guess. Nothing in
+the application writes to the system except through
+`pkexec /usr/local/libexec/nexora-security-helper firewall-enable|firewall-disable`, which
+validates its arguments and refuses everything else. The window asks for confirmation
+before every action, every time, and the helper asks again through polkit. `ufw` now ships
+in the image so that action has something real to switch. There is no offensive tooling in
+this release and the tests assert that.
+
+### The installer, from the evidence of the last run
+
+The 0.3.0 boot test left a precise defect: the graphical installer fell back to text
+(`Framebuffer not available; disabling graphical frontend`) and its first screen was the
+language list in English. The cause is the console order in the install entries. `/dev/console`
+is the *last* `console=` on the command line, and debian-installer picks its front end from
+that console; with the serial console last it chose the serial line and dropped the
+framebuffer. The install entries now read `console=ttyS0,115200 console=tty0`, so the
+installer draws on the framebuffer while kernel messages still reach the serial log. The
+live entry keeps the other order on purpose, because the boot test reads its markers from
+the serial console.
+
+The preseed also writes `NEXORA-PRESEED-LOADED` to the serial line when it is read, so the
+boot test reports whether the installer really loaded it rather than inferring it from the
+file being present in the initrd.
+
+### Tests
+
+`bash tests/run-all.sh`: **139 checks, 0 failures**. New: `tests/test-security-centre.py`,
+45 checks covering the six read-only checks against the real host, the confirmation policy,
+and the helper's refusal of ten malformed commands.
+
+### Still not true
+
+The boot test is QEMU on a CI runner, not the user's hardware. The firewall action has not
+run in a real polkit session. The plymouth splash is still unseen, the xfwm4 decorations
+are still the stock theme, and `.disk/info` still says Debian. `docs/STATUS.md` lists every
+open defect.
+
 ## 0.3.0 "Nur" — developer preview (2026-12-14)
 
 This release is about proving the image boots instead of assuming it does, and about

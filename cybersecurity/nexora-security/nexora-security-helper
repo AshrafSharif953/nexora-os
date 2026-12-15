@@ -1,0 +1,73 @@
+#!/bin/bash
+# NEXORA Security Centre privileged helper.
+#
+# The only part of the security centre that runs as root. It is started through pkexec
+# by nexora-security.py, it accepts a fixed set of commands, and it never evaluates a
+# shell string built from user input. There is no offensive capability here: the whole
+# surface is turning the host firewall on or off and reading its state back.
+#
+#   nexora-security-helper firewall-enable
+#   nexora-security-helper firewall-disable
+#   nexora-security-helper --check <command>      validate the arguments, run nothing
+set -euo pipefail
+
+usage() {
+    echo "usage: nexora-security-helper firewall-enable | firewall-disable | --check <command>" >&2
+    exit 2
+}
+
+validate() {
+    case "${1:-}" in
+        firewall-enable|firewall-disable)
+            [ "$#" -eq 1 ] || return 1
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+    return 0
+}
+
+check_only=0
+if [ "${1:-}" = "--check" ]; then
+    check_only=1
+    shift
+fi
+
+if ! validate "$@"; then
+    echo "nexora-security-helper: refused invalid arguments" >&2
+    usage
+fi
+
+if [ "$check_only" -eq 1 ]; then
+    echo "ok: arguments accepted"
+    exit 0
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "nexora-security-helper: must run as root (through pkexec)" >&2
+    exit 3
+fi
+
+export LC_ALL=C
+
+if ! command -v ufw >/dev/null 2>&1; then
+    echo "nexora-security-helper: ufw is not installed, there is no firewall to switch" >&2
+    exit 4
+fi
+
+case "$1" in
+    firewall-enable)
+        # Default deny incoming, allow outgoing, then enable. --force skips ufw's own
+        # interactive prompt, because the person already confirmed in the window and
+        # again through pkexec.
+        ufw --force default deny incoming
+        ufw --force default allow outgoing
+        ufw --force enable
+        ufw status verbose || true
+        ;;
+    firewall-disable)
+        ufw --force disable
+        ufw status verbose || true
+        ;;
+esac

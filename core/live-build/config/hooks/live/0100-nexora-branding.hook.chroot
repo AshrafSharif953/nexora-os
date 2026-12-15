@@ -82,7 +82,7 @@ if [ -x /usr/bin/firefox-esr ]; then
 fi
 
 # --- permissions for the live user's skel -------------------------------
-chmod 0755 /usr/local/bin/nexora-welcome /usr/local/bin/nexora-security-check 2>/dev/null || true
+chmod 0755 /usr/local/bin/nexora-welcome /usr/local/bin/nexora-security-check /usr/local/bin/nexora-security /usr/local/libexec/nexora-security-helper 2>/dev/null || true
 if [ -d /etc/skel/Desktop ]; then
     chmod 0755 /etc/skel/Desktop
     find /etc/skel/Desktop -maxdepth 1 -name '*.desktop' -exec chmod 0755 {} + 2>/dev/null || true
