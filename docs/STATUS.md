@@ -1,8 +1,8 @@
 <div dir="rtl">
 
-# حالة المشروع — NEXORA OS 0.4.0 «فجر»
+# حالة المشروع — NEXORA OS 0.5.1 «فجر»
 
-آخر تحديث: 2026-12-14. هذا الملف هو المصدر الوحيد للحقيقة.
+آخر تحديث: 2026-12-15. هذا الملف هو المصدر الوحيد للحقيقة.
 
 ## يعمل ومُتحقَّق منه
 
@@ -19,7 +19,9 @@
 | تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0 ومُتحقَّق منها في ISO منشور، والبناء يفشل الآن إن بقيت التسمية دبيان، والخطاف نفسه مُختبر: 12 فحصًا |
 | سجل الاختبارات كاملًا | `docs/TESTING.md`: 139 فحصًا، صفر فشل |
 | **تثبيت كامل من البداية للنهاية في QEMU** (جديد في 0.4.0) | التشغيل 18: تثبيت غير مراقب على قرص virtio، 176 صورة شاشة للخطوات، ثم إقلاع القرص نفسه والدخول عليه: `NEXORA OS 0.4.0 (fajr)`، `nexora@nexora:~$`، و`/etc/os-release` من النظام المثبّت يقول نكسورا 0.4.0 |
-| **شاشة الإقلاع وزخرفة النوافذ وخلفية سطح المكتب** (جديد في 0.5.0) | شاشة plymouth ظهرت على الشاشة (`live-frame-03`: شعار نكسورا على خلفية داكنة)، وشريط عنوان داكن بالعربية على نافذة طرفية في النظام المثبّت، و`.disk/info` صار «NEXORA OS 0.5.0 "fajr"» |
+| **شاشة الإقلاع وزخرفة النوافذ وخلفية سطح المكتب** (0.5.0، والخلفية مُتحقَّق منها في 0.5.1) | شاشة plymouth على الشاشة (`live-frame-03`: شعار نكسورا على خلفية داكنة)، وشريط عنوان داكن بالعربية على نافذة طرفية في النظام المثبّت، و`.disk/info` يقول «NEXORA OS 0.5.1 (fajr)»، وخلفية نكسورا ظاهرة على سطح المكتب في صورة اختبار التثبيت (التشغيل 49544098419) |
+
+| **المثبّت رسومي وبالعربي افتراضيًا** (جديد في 0.4.0) | صورة الشاشة من اختبار الإقلاع: شعار نكسورا أعلى الشاشة، العنوان «اكتشاف عتاد الشبكة»، النص محاذى لليمين، والأزرار «استمر / رجوع» بترتيب من اليمين لليسار. اللغة العربية تُختار من الـpreseed، فلا يظهر سؤال اللغة أصلًا |
 
 ## جزئي
 
@@ -34,22 +36,22 @@
 
 متجر التطبيقات · Developer Studio · Data Lab · مستودع حزم نكسورا · التحديثات الآلية ·
 حزم `.deb` خاصة بنكسورا.
-| **المثبّت رسومي وبالعربي افتراضيًا** (جديد في 0.4.0) | صورة الشاشة من اختبار الإقلاع: شعار نكسورا أعلى الشاشة، العنوان «اكتشاف عتاد الشبكة»، النص محاذى لليمين، والأزرار «استمر / رجوع» بترتيب من اليمين لليسار. اللغة العربية تُختار من الـpreseed، فلا يظهر سؤال اللغة أصلًا |
 
 ## العيوب المفتوحة
 
-| # | العيب | الخطورة | الحالة في 0.3.0 |
+| # | العيب | الخطورة | الحالة |
 | --- | --- | --- | --- |
 | 2 | `.disk/info` يقول «Debian GNU/Linux» | منخفضة | **أُصلح في 0.5.0**: الخطاف يكتبه بإصدار البناء، والبناء يفشل لو لم يبدأ بـ«NEXORA OS» |
 | 4 | زخرفة النوافذ (xfwm4) ثيمها «Default» | متوسطة | **أُصلح في 0.5.0**: ثيم `Nexora-Dark` بمحتوياته، وصورة سطح المكتب من التشغيل 49526725219 تُظهر شريط عنوان داكنًا بالعربية |
 | 5 | شاشة الإقلاع (plymouth) لم تُرَ على شاشة حقيقية؛ اختبار الإقلاع يرى نهاية الإقلاع لا شاشة الإقلاع نفسها | متوسطة | مسجّل |
-| 6 | تخطيط اللوحة وملفات xfconf | متوسطة | **أُصلح في 0.5.0**: اللوحة وأيقونات سطح المكتب ظهرت في جلسة حقيقية، وخلفية سطح المكتب كانت لا تُطبَّق (مسار الملكية يتبع أسماء الشاشات) فأُضيف `nexora-set-wallpaper` |
+| 6 | تخطيط اللوحة وملفات xfconf | متوسطة | **أُصلح في 0.5.0**: اللوحة وأيقونات سطح المكتب ظهرت في جلسة حقيقية. أما الخلفية فبقت خلفية XFCE الافتراضية، وهو العيب 14 |
 | 8 | LibreOffice غير موجود (حد 2 جيجابايت) | متوسطة | مسجّل |
 | 9 | `LANGUAGE=ar` يجعل التطبيقات غير المترجمة ترجع للإنجليزية، فتُخلط اللغات في بعض النوافذ | منخفضة | مسجّل (لا يزال) |
 | 10 | الهامش تحت سقف 2 جيجابايت ضيّق (‏41.8 ميجابايت في 0.2.0)؛ أي إضافة كبيرة تحتاج حذف غيرها | قيد | مسجّل، والبناء يفشل عند تجاوز السقف |
 | 11 | واجهات GTK لا يختبرها أي اختبار آلي؛ صورة الإقلاع تُثبت أنها تُرسم، لا أنها تعمل | بنيوية | مسجّل |
 | 12 | اختبار الإقلاع يعمل داخل QEMU على الـrunner، وقد يعمل بمحاكاة كاملة بلا `/dev/kvm`؛ عندها يكون أبطأ بكثير وقد يصل للحد الزمني | متوسطة | مُقاس: التشغيل 8 طبع `accelerator: tcg (no /dev/kvm ...)`، والحد 20 دقيقة. النتيجة تُسجَّل ولا تمنع النشر |
 | 13 | المثبّت الرسومي كان يرجع للمقدّمة النصّية (`Framebuffer not available`)، والمقدّمة النصّية لا تستطيع رسم العربي أصلًا | عالية | **أُصلح ومُتحقَّق منه بالصورة** (التشغيل 15): مدخلات التثبيت بقت `console=tty0` وحدها، لأن d-i مع وجود preseed في الـinitramfs يشغّل مثبّتًا واحدًا على الكونسول المفضّل، والكونسول التسلسلي كان يكسب فيختار المقدّمة النصّية. الـpreseed بقى يشغّل `modprobe bochs` وينتظر `/dev/fb0` ويكتب `NEXORA-FRAMEBUFFER-OK`، والمثبّت بقى رسوميًا وبالعربي كما في صورة الاختبار |
+| 14 | خلفية سطح المكتب لا تُطبَّق في النظام المثبّت | متوسطة | **أُصلح في 0.5.1 ومُتحقَّق منه بالصورة** (التشغيل 49544098419): ملف إعداد xfconf كان اسمه `xfdesktop.xml`، وxfconf لا يقرأ إلا ملفًا باسم القناة نفسه (`xfce4-desktop.xml`)، وسكربت الخلفية كان يضبط خصائص موجودة فقط، والبروفايل الجديد لا يحوي أي خصائص. الآن الملف باسمه الصحيح في `/etc/skel` و`/etc/xdg`، والسكربت ينشئ خصائص الخلفية لكل شاشة ولكل workspace، ولوجّه وقائمة الخصائص الحقيقية تُطبع في دليل الاختبار |
 
 ## سجل البناء
 
@@ -68,6 +70,9 @@
 | 16 (0.4.0) | **نجح**: مدخلات التثبيت بقت `console=tty0` وحدها → المثبّت رسومي وبالعربي (صورة في التقرير). اختبار التثبيت: التثبيت اكتمل والنظام المثبّت أقلع إلى شاشة دخول نكسورا الرسومية، والوظيفة سجّلت FAIL لأن علامة الانتهاء كانت تُنتظر على الـserial |
 | 17 (0.4.0) | التثبيت اكتمل بعد 960 ثانية، والقرص أقلع ووصل إلى `login:` — لكن الدخول الآلي فشل: الاختبار كان ينتظر كلمة «assword» والموجّه عربي («كلمة السر»). ومن نفس اللوج ظهر عيب آخر: شاشة الدخول كانت تكتب «NEXORA OS 0.1 (nawah)» على نسخة 0.4.0 |
 | 18 (0.4.0) | **نجح بالكامل** (التشغيل 49508125818، 9fb17ad): المثبّت رسومي وبالعربي، والتثبيت غير المراقب اكتمل بعد 1020 ثانية، والقرص سليم (`qemu-img check`: No errors)، والنظام المثبّت أقلع إلى شاشة دخول نكسورا، ووظيفة التثبيت سجّلت PASS في التقييمات الثلاثة. جلسة الـserial من النظام المثبّت: `NEXORA OS 0.4.0 (fajr)` على شاشة الدخول، `nexora login: nexora`، موجّه كلمة السر بالعربي «كلمة السر»، ثم `nexora@nexora:~$`، و`uname -r` أعطى `6.12.121+deb13-amd64`، و`/etc/os-release` يقول `PRETTY_NAME="NEXORA OS 0.4.0 (fajr)"`، والقرص `/dev/vda1 12G 3.5G مستخدم` |
+| 19 (0.5.0) | **نجحت الوظائف الأربع** (التشغيل 49534784581، 7156814): 2,105,671,680 بايت، sha256 `2f902340…`، واختبار التثبيت سجّل PASS في التقييمات الثلاثة. لكن صورة سطح المكتب في النظام المثبّت أظهرت خلفية XFCE الافتراضية، فالعيب 14 كان لا يزال قائمًا: ملف الإعداد كان باسم خاطئ والسكربت لا ينشئ خصائص |
+| 20 (0.5.1) | **نجح بالكامل** (التشغيل 49544098419، 075644d): 2,105,671,680 بايت، sha256 `6a727bcf248ec45a973fe2e52939b114395855d98d639cdde064ae62fce45480`، ونزّلت الـISO المنشور بنفسي وحسبت بصمته فطابقت `SHA256SUMS`. اختبار الإقلاع PASS، واختبار التثبيت PASS (التثبيت اكتمل، القرص أقلع، الدخول نجح، `qemu-img check`: No errors). لوج `nexora-set-wallpaper` من النظام المثبّت يبيّن أنه ضبط `/backdrop/screen0/monitorVirtual-1/workspace0..3/last-image`، وصورة سطح المكتب تُظهر خلفية نكسورا |
+
 ## اختبار الإقلاع
 
 قرار 0.3.0: **اختبار الإقلاع لا يمنع النشر.** النشر يعتمد على البناء وعلى `verify-iso.sh`
@@ -81,15 +86,15 @@
 **الإقلاع على جهاز حقيقي.** اختبار الإقلاع في CI يُقلع الـISO داخل QEMU على الـrunner،
 لا على عتاد حقيقي. أول إقلاع على جهاز المستخدم يبقى تجربة المستخدم، وما يُثبته التشغيل 7
 هو أن الصورة تصل إلى سطح المكتب وإلى مثبّت حيّ في جهاز افتراضي. كذلك لم تُجرَّب إجراءات
-مدير النظام التي تحتاج صلاحيات (`pkexec`) في جلسة polkit حقيقية.
+مدير النظام التي تحتاج صلاحيات (`pkexec`) في جلسة polkit حقيقية. وخلفية سطح المكتب مُتحقَّق منها من صورة اختبار التثبيت داخل QEMU فقط، لا على عتاد حقيقي.
 
 </div>
 
 ---
 
-# Project status — NEXORA OS 0.4.0 "Fajr"
+# Project status — NEXORA OS 0.5.1 "Fajr"
 
-Last updated: 2026-12-14. This file is the single source of truth.
+Last updated: 2026-12-15. This file is the single source of truth.
 
 ## Works and is verified
 
@@ -106,7 +111,9 @@ Last updated: 2026-12-14. This file is the single source of truth.
 | Boot menu labelled "NEXORA OS" | Fixed in 0.2.0 and verified in a published ISO; the build fails if the menu is still Debian's; the hook has 12 checks |
 | A full test log | `docs/TESTING.md`: 139 checks, 0 failures |
 | **A full install end to end in QEMU** (new in 0.4.0) | Run 18: an unattended install onto a virtio disk, 176 screenshots of the steps, then the disk itself booted and logged into: `NEXORA OS 0.4.0 (fajr)`, `nexora@nexora:~$`, and `/etc/os-release` on the installed system says NEXORA 0.4.0 |
-| **Boot splash, window decorations, desktop wallpaper** (new in 0.5.0) | The plymouth splash is on screen (`live-frame-03`: the NEXORA mark on a dark background), a dark Arabic titlebar on a terminal window in the installed system, and `.disk/info` now reads "NEXORA OS 0.5.0 (fajr)" |
+| **Boot splash, window decorations, desktop wallpaper** (0.5.0; the wallpaper proven in 0.5.1) | The plymouth splash is on screen (`live-frame-03`: the NEXORA mark on a dark background), a dark Arabic titlebar on a terminal window in the installed system, `.disk/info` reads "NEXORA OS 0.5.1 (fajr)", and the NEXORA wallpaper is on the desktop in the install test's screenshot (run 49544098419) |
+
+| **Installer graphical and Arabic by default** (new in 0.4.0) | The boot-test screenshot: the NEXORA banner at the top, the heading "اكتشاف عتاد الشبكة", right-aligned Arabic text, and the "استمر / رجوع" buttons laid out right to left. The language comes from the preseed, so the language question never appears |
 
 ## Partial
 
@@ -121,22 +128,22 @@ Last updated: 2026-12-14. This file is the single source of truth.
 
 App store · Developer Studio · Data Lab · NEXORA package repository · automatic
 updates · NEXORA `.deb` packages.
-| **Installer graphical and Arabic by default** (new in 0.4.0) | The boot-test screenshot: the NEXORA banner at the top, the heading "اكتشاف عتاد الشبكة", right-aligned Arabic text, and the "استمر / رجوع" buttons laid out right to left. The language comes from the preseed, so the language question never appears |
 
 ## Open defects
 
-| # | Defect | Severity | State in 0.3.0 |
+| # | Defect | Severity | State |
 | --- | --- | --- | --- |
 | 2 | `.disk/info` says "Debian GNU/Linux" | low | **Fixed in 0.5.0**: the hook writes it with the build version, and the build fails unless it starts with "NEXORA OS" |
 | 4 | Window decorations are the xfwm4 "Default" theme | medium | **Fixed in 0.5.0**: a `Nexora-Dark` xfwm4 theme ships, and the desktop screenshot from run 49526725219 shows a dark Arabic titlebar |
 | 5 | The plymouth splash has never been seen | medium | **Fixed in 0.5.0**: plymouth skipped the splash because a serial console was on the command line; `plymouth.ignore-serial-consoles` fixed it, and `live-frame-03` shows the NEXORA mark on screen |
-| 6 | The panel layout and xfconf files | medium | **Fixed in 0.5.0**: the panel and desktop icons rendered in a real session, and the desktop wallpaper was not applying (the property path follows monitor names), so `nexora-set-wallpaper` now sets what xfdesktop actually has |
+| 6 | The panel layout and xfconf files | medium | **Fixed in 0.5.0**: the panel and desktop icons rendered in a real session. The wallpaper still did not apply, which is defect 14 |
 | 8 | LibreOffice is absent (2 GiB release limit) | medium | Recorded |
 | 9 | `LANGUAGE=ar` makes untranslated applications fall back to English, so some stock dialogs mix languages | low | Recorded |
 | 10 | Headroom under the 2 GiB cap is thin (41.8 MB at 0.2.0): any large addition needs something removed | constraint | Recorded; the build fails when the cap is crossed |
 | 11 | No automated test exercises a GTK interface; the boot screenshot shows it renders, not that it works | structural | Recorded |
 | 12 | The boot test runs inside QEMU on the runner and may run fully emulated without `/dev/kvm`, where it is far slower and could hit its timeout | medium | Measured: run 8 printed `accelerator: tcg (no /dev/kvm ...)`, and the budget is 20 minutes. The result is recorded, not gating |
 | 13 | The graphical installer used to fall back to the text frontend (`Framebuffer not available`), and the text frontend cannot draw Arabic at all | high | **Fixed and proven with a screenshot** (run 15): the install entries now carry `console=tty0` alone, because d-i with a preseed in the initramfs runs a single installer on the preferred console and the serial console was winning, which selects the text front end. The preseed loads `bochs`, waits for `/dev/fb0` and writes `NEXORA-FRAMEBUFFER-OK`, and the installer is graphical and in Arabic in the test screenshot |
+| 14 | The desktop wallpaper never applied on the installed system | medium | **Fixed in 0.5.1 and proven with pixels** (run 49544098419): the xfconf config file was called `xfdesktop.xml`, and xfconf only reads a file named after the channel itself (`xfce4-desktop.xml`); the wallpaper script only set properties that already existed, and a fresh profile has none. The file now has its correct name in `/etc/skel` and `/etc/xdg`, the script creates the backdrop properties for every output and workspace, and its log plus the live property list are printed in the evidence artifact |
 
 ## Build log
 
@@ -160,6 +167,9 @@ updates · NEXORA `.deb` packages.
 | 16 (0.4.0) | **Succeeded**: the install entries carry `console=tty0` alone, so the installer is graphical and in Arabic (screenshot in the report). Install test: the install completed and the installed system booted to the graphical NEXORA login screen; the job recorded FAIL because it waited for a completion marker on the serial line |
 | 17 (0.4.0) | The install completed after 960 s and the disk reached `login:` - but the automated login failed because the test waited for the word "assword" and the prompt is Arabic ("كلمة السر"). The same log showed another defect: the login banner read "NEXORA OS 0.1 (nawah)" on a 0.4.0 system |
 | 18 (0.4.0) | **Fully succeeded** (run 49508125818, 9fb17ad): graphical Arabic installer, unattended install completed after 1020 s, `qemu-img check` reports no errors, the installed system booted to the NEXORA login screen, and the install job recorded PASS on all three verdicts. The serial session from the installed system: the login banner reads `NEXORA OS 0.4.0 (fajr)`, `nexora login: nexora`, the password prompt is Arabic ("كلمة السر"), then `nexora@nexora:~$`, `uname -r` gives `6.12.121+deb13-amd64`, `/etc/os-release` says `PRETTY_NAME="NEXORA OS 0.4.0 (fajr)"`, and the disk is `/dev/vda1 12G with 3.5G used` |
+| 19 (0.5.0) | **All four jobs succeeded** (run 49534784581, 7156814): 2,105,671,680 bytes, sha256 `2f902340…`, and the install test recorded PASS on all three verdicts. But the desktop screenshot in the installed system showed the stock Xfce wallpaper, so defect 14 was still open: the config file was misnamed and the script never created properties |
+| 20 (0.5.1) | **Fully succeeded** (run 49544098419, 075644d): 2,105,671,680 bytes, sha256 `6a727bcf248ec45a973fe2e52939b114395855d98d639cdde064ae62fce45480`; I downloaded the published ISO myself and its checksum matches `SHA256SUMS`. Boot test PASS, install test PASS (install completed, the disk booted, login succeeded, `qemu-img check`: no errors). The `nexora-set-wallpaper` log from the installed system shows it set `/backdrop/screen0/monitorVirtual-1/workspace0..3/last-image`, and the desktop screenshot shows the NEXORA wallpaper |
+
 ## The boot test
 
 Decision for 0.3.0: **the boot test does not gate the release.** Publishing depends on the
@@ -176,4 +186,4 @@ never pressed a key.
 not on physical hardware. The first boot on the user's own machine is still the user's
 test; what run 7 establishes is that the image reaches a desktop and a live installer in
 a virtual machine. The system manager's privileged actions have also not run in a real
-polkit session.
+polkit session. The desktop wallpaper is verified from the install test's screenshot inside QEMU only, not on physical hardware.

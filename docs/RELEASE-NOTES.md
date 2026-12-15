@@ -1,5 +1,32 @@
 # Release notes
 
+## 0.5.1 "Fajr" (2026-12-15)
+
+A correction to 0.5.0, which shipped with the wallpaper claim above and did not keep it.
+
+### The wallpaper really applies now
+
+Two faults, both confirmed by reading the source and then by the evidence from a real
+install:
+
+- xfconf reads a per-channel file only when the file is named after the channel. The
+  profile shipped as `xfdesktop.xml`, so it was never read at all. It is now
+  `xfce4-desktop.xml`, in `/etc/skel` and in `/etc/xdg`.
+- `nexora-set-wallpaper` set the backdrop properties it found, and a fresh profile has none
+  of them, so it did nothing. It now asks the session for its outputs (xrandr plus any name
+  the channel already knows) and creates `last-image` and `image-style` itself, for workspace
+  0 to 3, in both the xfdesktop 4.18+ layout and the 4.16 one, then reloads and writes what
+  it did to `~/.cache/nexora-wallpaper.log`.
+
+The install test prints that log and the live xfconf property list over the serial console,
+so the artifact says which properties the installed system actually holds. The screenshot
+from run 49544098419 shows the NEXORA wallpaper on the desktop. `verify-iso.sh` now fails if
+either config file is missing or misnamed.
+
+### Also
+
+A stray scratch script that had been committed by accident is gone from the repository.
+
 ## 0.5.0 "Fajr" — developer preview (2026-12-15)
 
 This round closes the defects that had been on the status page since 0.1.0, each one
