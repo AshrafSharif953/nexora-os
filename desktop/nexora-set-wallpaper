@@ -1,43 +1,89 @@
 #!/bin/sh
-# Put the NEXORA wallpaper on every XFCE desktop and monitor of the session that is
-# starting.
+# Put the NEXORA wallpaper on every XFCE desktop, monitor and workspace of the session
+# that is starting.
 #
-# The xfconf profile in /etc/skel points at the right file under a monitor0 path, but
-# xfdesktop names its properties after the monitors it actually finds
-# (monitorVirtual-1, monitorHDMI-1, ...). On a machine whose names are different the
-# setting lands nowhere and the stock mouse wallpaper shows through, which is what the
-# first desktop screenshot in CI showed.
+# xfdesktop 4.18 and later keep the image under
+#   /backdrop/screen0/monitor<OUTPUT>/workspace<N>/last-image
+# where <OUTPUT> is the output name (Virtual-1, HDMI-1, ...). 4.16 and earlier keep it
+# under
+#   /backdrop/screen0/monitor<OUTPUT>/image-path    (per monitor)
+#   /backdrop/screen0/workspace<N>/last-image       (per screen)
 #
-# So: ask xfdesktop which properties exist, wait for them if the session has not created
-# them yet, and set every one. Failures are silent; a missing wallpaper leaves the session
-# exactly as it was.
+# A fixed path in /etc/skel only lands when the name happens to match the machine, and a
+# brand-new profile has no backdrop properties at all until something writes them. So this
+# script asks the session which outputs exist, creates the properties when they are
+# missing, and writes every layout above for each of them. Setting a property that the
+# running xfdesktop does not use costs nothing; setting the one it does use changes the
+# wallpaper immediately.
+#
+# What happened is written to ~/.cache/nexora-wallpaper.log, which the install test prints
+# so a report can quote it.
 set -u
 
-IMG=/usr/share/backgrounds/nexora/nexora-wallpaper.png
-[ -r "$IMG" ] || exit 0
-command -v xfconf-query >/dev/null 2>&1 || exit 0
+IMG=${NEXORA_WALLPAPER:-/usr/share/backgrounds/nexora/nexora-wallpaper.png}
+LOG="${XDG_CACHE_HOME:-${HOME:-/tmp}/.cache}/nexora-wallpaper.log"
+mkdir -p "${LOG%/*}" 2>/dev/null || LOG=/tmp/nexora-wallpaper.log
+log() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*" >>"$LOG" 2>/dev/null || true; }
+: >"$LOG" 2>/dev/null || true
 
-props=""
+log "start image=$IMG"
+
+[ -r "$IMG" ] || { log "SKIP the image is missing"; exit 0; }
+command -v xfconf-query >/dev/null 2>&1 || { log "SKIP no xfconf-query"; exit 0; }
+
+# xfconfd answers once the session bus is up, which on a slow boot takes a few seconds
 i=0
-while [ "$i" -lt 30 ]; do
-    props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image$|image-path$' || true)
-    [ -n "$props" ] && break
+while [ "$i" -lt 60 ]; do
+    xfconf-query -c xfce4-desktop -l >/dev/null 2>&1 && break
     i=$((i + 1))
     sleep 1
 done
+log "xfconf answered after ${i}s"
 
-if [ -z "$props" ]; then
-    # nothing to attach to yet: create the usual paths so a later login finds them
-    props="/backdrop/screen0/monitor0/workspace0/last-image
-/backdrop/screen0/monitorVirtual-1/workspace0/last-image"
+set_prop() { # type path value
+    xfconf-query -c xfce4-desktop -p "$2" --create -t "$1" -s "$3" 2>/dev/null && return 0
+    xfconf-query -c xfce4-desktop -p "$2" -s "$3" 2>/dev/null && return 0
+    log "could not set $2"
+    return 1
+}
+
+# every output the session has, plus every monitor name the channel already knows, so a
+# name that only one of the two sources reports still gets the wallpaper
+mons=""
+if command -v xrandr >/dev/null 2>&1; then
+    mons=$(xrandr --query 2>/dev/null | sed -n 's/^\([A-Za-z0-9._-]*\) connected.*/\1/p')
 fi
+known=$(xfconf-query -c xfce4-desktop -l 2>/dev/null |
+    sed -n 's|^/backdrop/screen[0-9]*/monitor\([^/]*\)/.*|\1|p')
+mons=$(printf '%s\n%s\n' "$mons" "$known" | grep -v '^$' | sort -u)
+[ -z "$mons" ] && mons=0
+log "outputs: $(echo $mons)"
 
-for prop in $props; do
-    xfconf-query -c xfce4-desktop -p "$prop" -s "$IMG" 2>/dev/null || true
+for m in $mons; do
+    w=0
+    while [ "$w" -lt 4 ]; do
+        set_prop string "/backdrop/screen0/monitor$m/workspace$w/last-image" "$IMG"
+        set_prop int "/backdrop/screen0/monitor$m/workspace$w/image-style" 5
+        w=$((w + 1))
+    done
+    # xfdesktop 4.16 and earlier
+    set_prop string "/backdrop/screen0/monitor$m/image-path" "$IMG"
+    set_prop int "/backdrop/screen0/monitor$m/image-style" 5
 done
 
-# 5 = zoomed: fills the screen at any aspect ratio
-styles=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'image-style$' || true)
-for prop in $styles; do
-    xfconf-query -c xfce4-desktop -p "$prop" -s 5 2>/dev/null || true
+# xfdesktop 4.16 and earlier also keep one image per screen workspace
+w=0
+while [ "$w" -lt 4 ]; do
+    set_prop string "/backdrop/screen0/workspace$w/last-image" "$IMG"
+    set_prop int "/backdrop/screen0/workspace$w/image-style" 5
+    w=$((w + 1))
 done
+
+command -v xfdesktop >/dev/null 2>&1 && { xfdesktop --reload >/dev/null 2>&1 || true; }
+sleep 2
+
+for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E '/last-image$|/image-path$'); do
+    log "$p = $(xfconf-query -c xfce4-desktop -p "$p" 2>/dev/null)"
+done
+log "done"
+exit 0

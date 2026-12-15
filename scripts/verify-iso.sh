@@ -67,6 +67,10 @@ has_file usr/local/bin/nexora-security
 has_file usr/local/libexec/nexora-security-helper
 has_file usr/share/applications/nexora-security.desktop
 has_file usr/share/themes/Nexora-Dark/xfwm4/themerc
+# xfconf only reads a per-channel file whose name matches the channel, so the desktop
+# wallpaper config has to be called xfce4-desktop.xml; xfdesktop.xml is silently ignored
+has_text etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml 'nexora-wallpaper.png'
+has_text etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml 'nexora-wallpaper.png'
 has_file usr/local/bin/nexora-set-wallpaper
 has_file etc/xdg/autostart/nexora-set-wallpaper.desktop
 has_file usr/share/plymouth/themes/nexora/logo.png

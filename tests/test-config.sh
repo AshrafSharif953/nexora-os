@@ -60,7 +60,7 @@ if os.path.exists(script):
 
 # the wallpaper and logo the configs point at must exist in the staged tree names
 for path, needle in [
-    ("core/live-build/config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfdesktop.xml",
+    ("core/live-build/config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml",
      "/usr/share/backgrounds/nexora/nexora-wallpaper.png"),
     ("core/live-build/config/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf",
      "/usr/share/backgrounds/nexora/nexora-wallpaper.png"),

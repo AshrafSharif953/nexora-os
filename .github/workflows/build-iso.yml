@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 env:
-  NEXORA_VERSION: "0.5.0"
+  NEXORA_VERSION: "0.5.1"
   NEXORA_CODENAME: "fajr"
 
 jobs:

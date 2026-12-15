@@ -293,6 +293,15 @@ if not wait_for("nexora@", 180):
 print("logged in to the installed system as nexora")
 s.sendall(b"uname -r; head -2 /etc/os-release; df -h / | tail -1\n")
 time.sleep(3)
+# The wallpaper is applied by a session script, not by a file that is copied into place,
+# so print what that script did and which properties xfdesktop holds now. The property
+# names come from the session bus, which a serial shell does not inherit.
+s.sendall(b"echo ==wallpaper-log==; cat ~/.cache/nexora-wallpaper.log 2>/dev/null | tail -25; "
+           b"echo ==xfconf==; BUS=$(tr '\\0' '\\n' < /proc/$(pgrep -x xfconfd | head -1)/environ "
+           b"2>/dev/null | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p'); "
+           b"DBUS_SESSION_BUS_ADDRESS=$BUS xfconf-query -c xfce4-desktop -l 2>&1 | "
+           b"grep -E 'last-image|image-path|image-style'; echo ==end==\n")
+time.sleep(8)
 # open a window on the running desktop, so the screenshot shows the NEXORA window frames
 s.sendall(b"DISPLAY=:0 XAUTHORITY=/home/nexora/.Xauthority xfce4-terminal --geometry=90x22 &\n")
 time.sleep(20)

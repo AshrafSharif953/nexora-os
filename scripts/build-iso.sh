@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export NEXORA_VERSION="${NEXORA_VERSION:-0.5.0}"
+export NEXORA_VERSION="${NEXORA_VERSION:-0.5.1}"
 export NEXORA_CODENAME="${NEXORA_CODENAME:-fajr}"
 export NEXORA_INSTALLER="${NEXORA_INSTALLER:-live}"
 
