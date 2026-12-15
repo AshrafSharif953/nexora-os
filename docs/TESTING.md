@@ -8,7 +8,7 @@ tests). Nothing in this file is a plan; results are what the commands printed.
 bash tests/run-all.sh
 ```
 
-Last run: **139 checks, 0 failures, exit 0.**
+Last run: **142 checks, 0 failures, exit 0.**
 
 | test | what it proves | result |
 | --- | --- | --- |
@@ -151,6 +151,30 @@ log instead of guessed at, and for the installer run it prints two explicit verd
 whether the `NEXORA-PRESEED-LOADED` marker reached the serial console (so the preseed was
 really read), and whether debian-installer complained about a missing framebuffer (so the
 frontend that ran is known from the log, not assumed).
+
+## The install test (CI)
+
+`scripts/ci-install-test.sh` answers the question the boot test cannot: does the installer
+produce a system that starts? It runs in two phases, both in QEMU with a real virtio disk.
+
+1. **Install.** Boots the ISO, waits for the menu, and jumps straight to the unattended
+   entry by typing its label (`nexora-auto`) at the isolinux prompt, so nothing depends on
+   menu order. debian-installer then runs with no keyboard from
+   `installer/nexora-preseed-auto.cfg`, and the script screenshots the screen every 20
+   seconds, which is why the artifact holds the real sequence of installer screens. It
+   stops when the profile's `late_command` writes `NEXORA-INSTALL-COMPLETE` to the serial
+   line. (It used to wait for debian-installer's "Installation complete" text, which no
+   longer reaches the serial console now that the installer is graphical and runs on
+   `console=tty0`.)
+2. **Boot what was installed.** Detaches the CD, boots the disk, and drives the installed
+   system over a serial socket: it waits for `login:`, sends the account the profile
+   created (`nexora`), waits for the shell prompt, and records what the installed system
+   reports about itself in `installed-session.txt`. Typing with the emulated keyboard would
+   go to the guest's screen, not to the serial getty.
+
+It reports three separate verdicts: install completed, installed system boots, and login on
+the installed system. Like the boot test it runs with `continue-on-error`, and its result is
+recorded in `docs/STATUS.md` rather than blocking an image that passed every content check.
 
 ## Build-time verification (CI)
 

@@ -47,6 +47,13 @@ BUG_REPORT_URL="https://github.com/AshrafSharif953/nexora-os/issues"
 ANSI_COLOR="0;36"
 LOGO=nexora-logo
 OSR
+# /etc/issue is what the login prompt shows. It used to be a static file that still said
+# "0.1 (nawah)" on every release, which is exactly the kind of thing a person sees first.
+cat > "$INC/etc/issue" <<ISSUE
+  NEXORA OS ${VER} (${CODENAME})  \\n  \\l
+ISSUE
+cp "$INC/etc/issue" "$INC/etc/issue.net"
+
 cat > "$INC/etc/nexora-release" <<NR
 NEXORA_VERSION=${VER}
 NEXORA_CODENAME=${CODENAME}

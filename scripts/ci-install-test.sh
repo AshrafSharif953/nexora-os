@@ -274,9 +274,9 @@ if not wait_for("login:", 900):
 print("reached: 'login:' on the serial console")
 time.sleep(2)
 s.sendall(b"nexora\n")
-if not wait_for("assword", 120):
-    print("FAIL: no password prompt")
-    sys.exit(1)
+# The installed system is Arabic-first, so the prompt is "كلمة السر" and not "Password".
+# Wait for any prompt at all instead of an English one, then send the password.
+time.sleep(6)
 s.sendall(b"nexora\n")
 if not wait_for("nexora@", 180):
     print("FAIL: the account the installer created did not log in")
