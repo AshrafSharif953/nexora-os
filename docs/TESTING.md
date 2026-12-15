@@ -1,6 +1,6 @@
 # Testing
 
-Everything below was actually run on 2026-12-14 in the NEXORA build environment
+Everything below was actually run on 2026-12-15 in the NEXORA build environment
 (Debian 13 toolchain for the ISO, the development host for the Python and shell
 tests). Nothing in this file is a plan; results are what the commands printed.
 
@@ -8,7 +8,7 @@ tests). Nothing in this file is a plan; results are what the commands printed.
 bash tests/run-all.sh
 ```
 
-Last run: **142 checks, 0 failures, exit 0.**
+Last run: **219 checks, 0 failures, exit 0.**
 
 | test | what it proves | result |
 | --- | --- | --- |
@@ -20,6 +20,8 @@ Last run: **142 checks, 0 failures, exit 0.**
 | `tests/test-system-manager.py` | the system manager's data collection on the real host, its privilege policy, and the privileged helper's argument validation | OK, 25 checks |
 | `tests/test-installer-branding.py` | the installer initrd is rewritten in place and stays a valid archive, the banner really is NEXORA's, and the preseed reaches both menu trees | OK, 21 checks |
 | `tests/test-security-centre.py` | every security check answers from the real system or says why it cannot, and the privileged helper refuses everything outside its one command | OK, 45 checks |
+| `tests/test-datalab.py` | Arabic-Indic digits and the Arabic decimal separator parse as numbers, CP1256 files decode, delimiters are sniffed, column kinds and statistics are right, missing cells are counted and not treated as zero, grouping matches, SQL agrees with Python and refuses every write, and all three chart formats are written | OK, 46 checks |
+| `tests/test-store.py` | the catalog validates (Arabic names and descriptions, real categories, bundles that only install catalog entries), and the root helper refuses unknown packages, shell syntax, option injection, more than 12 packages, unknown actions, removing the desktop, and running as a normal user | OK, 29 checks |
 
 ## What each test actually does
 

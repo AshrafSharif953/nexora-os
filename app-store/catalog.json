@@ -1,0 +1,459 @@
+{
+  "version": 1,
+  "updated": "2026-12-15",
+  "note": "كل اسم حزمة هنا موجود في Debian 13 (trixie) main، والبناء يتحقق من ذلك. المتجر لا يبيع شيئًا: كل ما فيه حر ومجاني من مستودع دبيان.",
+  "categories": [
+    {
+      "id": "data",
+      "name_ar": "تحليل البيانات",
+      "name_en": "Data analysis"
+    },
+    {
+      "id": "office",
+      "name_ar": "المكتب",
+      "name_en": "Office"
+    },
+    {
+      "id": "arabic",
+      "name_ar": "اللغة العربية",
+      "name_en": "Arabic"
+    },
+    {
+      "id": "dev",
+      "name_ar": "البرمجة",
+      "name_en": "Development"
+    },
+    {
+      "id": "design",
+      "name_ar": "التصميم والوسائط",
+      "name_en": "Design and media"
+    },
+    {
+      "id": "net",
+      "name_ar": "الإنترنت والشبكة",
+      "name_en": "Internet"
+    },
+    {
+      "id": "system",
+      "name_ar": "أدوات النظام",
+      "name_en": "System tools"
+    }
+  ],
+  "packages": [
+    {
+      "id": "python3-pandas",
+      "category": "data",
+      "name_ar": "بانداس",
+      "name_en": "pandas",
+      "desc_ar": "جداول بيانات بايثون: قراءة CSV وExcel، تجميع، وربط جداول. أساس أي تحليل بيانات."
+    },
+    {
+      "id": "python3-numpy",
+      "category": "data",
+      "name_ar": "نمباي",
+      "name_en": "NumPy",
+      "desc_ar": "مصفوفات وحسابات عددية سريعة في بايثون."
+    },
+    {
+      "id": "python3-matplotlib",
+      "category": "data",
+      "name_ar": "ماتبلوتليب",
+      "name_en": "matplotlib",
+      "desc_ar": "رسم بياني علمي في بايثون، مع دعم للخطوط العربية."
+    },
+    {
+      "id": "python3-scipy",
+      "category": "data",
+      "name_ar": "سايباي",
+      "name_en": "SciPy",
+      "desc_ar": "خوارزميات علمية: تحسين، إحصاء، إشارات، واستيفاء."
+    },
+    {
+      "id": "libreoffice-gtk3",
+      "category": "office",
+      "name_ar": "شكل ليبر أوفيس في نكسورا",
+      "name_en": "LibreOffice GTK3 integration",
+      "desc_ar": "يجعل ليبر أوفيس يستخدم ألوان وأزرار سطح المكتب بدل شكله القديم."
+    },
+    {
+      "id": "python3-seaborn",
+      "category": "data",
+      "name_ar": "سي بورن",
+      "name_en": "seaborn",
+      "desc_ar": "رسوم إحصائية جاهزة فوق matplotlib."
+    },
+    {
+      "id": "python3-openpyxl",
+      "category": "data",
+      "name_ar": "قراءة Excel",
+      "name_en": "openpyxl",
+      "desc_ar": "فتح ملفات xlsx من بايثون، ومن مختبر البيانات مباشرة."
+    },
+    {
+      "id": "jupyter-notebook",
+      "category": "data",
+      "name_ar": "دفاتر جوبيتر",
+      "name_en": "Jupyter Notebook",
+      "desc_ar": "دفاتر تفاعلية للكود والنتائج والرسوم في صفحة واحدة."
+    },
+    {
+      "id": "sqlitebrowser",
+      "category": "data",
+      "name_ar": "متصفح SQLite",
+      "name_en": "DB Browser for SQLite",
+      "desc_ar": "واجهة رسومية لفتح قواعد بيانات SQLite وكتابة استعلامات."
+    },
+    {
+      "id": "gnuplot",
+      "category": "data",
+      "name_ar": "جنوبلوت",
+      "name_en": "gnuplot",
+      "desc_ar": "رسم بيانات من سطر الأوامر، مفيد للسكربتات."
+    },
+    {
+      "id": "r-base",
+      "category": "data",
+      "name_ar": "لغة R",
+      "name_en": "R",
+      "desc_ar": "لغة الإحصاء الجامعية مع مكتباتها الأساسية."
+    },
+    {
+      "id": "libreoffice-writer",
+      "category": "office",
+      "name_ar": "ليبر أوفيس رايتر",
+      "name_en": "LibreOffice Writer",
+      "desc_ar": "محرر نصوص كامل، بديل Word، ودعم عربي جيد."
+    },
+    {
+      "id": "libreoffice-calc",
+      "category": "office",
+      "name_ar": "ليبر أوفيس كالك",
+      "name_en": "LibreOffice Calc",
+      "desc_ar": "جداول حسابية ورسوم، بديل Excel."
+    },
+    {
+      "id": "libreoffice-impress",
+      "category": "office",
+      "name_ar": "ليبر أوفيس إمبريس",
+      "name_en": "LibreOffice Impress",
+      "desc_ar": "عروض تقديمية، بديل PowerPoint."
+    },
+    {
+      "id": "libreoffice-l10n-ar",
+      "category": "office",
+      "name_ar": "واجهة ليبر أوفيس بالعربية",
+      "name_en": "LibreOffice Arabic UI",
+      "desc_ar": "تعريب قوائم ليبر أوفيس ورسائل الخطأ."
+    },
+    {
+      "id": "gnumeric",
+      "category": "office",
+      "name_ar": "جنوميريك",
+      "name_en": "Gnumeric",
+      "desc_ar": "جدول حسابي خفيف يفتح بسرعة، مناسب للأجهزة القديمة."
+    },
+    {
+      "id": "abiword",
+      "category": "office",
+      "name_ar": "أبي وورد",
+      "name_en": "AbiWord",
+      "desc_ar": "محرر نصوص خفيف للملفات البسيطة."
+    },
+    {
+      "id": "tesseract-ocr-ara",
+      "category": "arabic",
+      "name_ar": "قراءة النصوص العربية (OCR)",
+      "name_en": "Tesseract Arabic OCR",
+      "desc_ar": "تحويل صور الكتب والمستندات العربية إلى نص قابل للبحث. يحتاج tesseract-ocr."
+    },
+    {
+      "id": "tesseract-ocr",
+      "category": "arabic",
+      "name_ar": "محرك OCR",
+      "name_en": "Tesseract OCR",
+      "desc_ar": "المحرك نفسه، ومنه تُدار لغات القراءة."
+    },
+    {
+      "id": "hunspell-ar",
+      "category": "arabic",
+      "name_ar": "تدقيق إملائي عربي",
+      "name_en": "Arabic spell check",
+      "desc_ar": "قاموس عربي للتدقيق الإملائي في ليبر أوفيس وفايرفوكس."
+    },
+    {
+      "id": "aspell-ar",
+      "category": "arabic",
+      "name_ar": "تدقيق إملائي (aspell)",
+      "name_en": "Arabic aspell",
+      "desc_ar": "قاموس عربي بديل للأدوات التي تستخدم aspell."
+    },
+    {
+      "id": "fonts-sil-scheherazade",
+      "category": "arabic",
+      "name_ar": "خط شهرزاد",
+      "name_en": "Scheherazade",
+      "desc_ar": "خط نسخي واضح للنصوص الطويلة والطباعة."
+    },
+    {
+      "id": "build-essential",
+      "category": "dev",
+      "name_ar": "أدوات البناء",
+      "name_en": "Build essentials",
+      "desc_ar": "gcc وmake ورؤوس النظام: أساس بناء أي حزمة من المصدر."
+    },
+    {
+      "id": "python3-pip",
+      "category": "dev",
+      "name_ar": "مدير حزم بايثون",
+      "name_en": "pip",
+      "desc_ar": "تثبيت مكتبات بايثون الإضافية."
+    },
+    {
+      "id": "python3-venv",
+      "category": "dev",
+      "name_ar": "بيئات بايثون معزولة",
+      "name_en": "venv",
+      "desc_ar": "بيئة مستقلة لكل مشروع بدل تلويث النظام."
+    },
+    {
+      "id": "nodejs",
+      "category": "dev",
+      "name_ar": "نود",
+      "name_en": "Node.js",
+      "desc_ar": "تشغيل جافاسكربت خارج المتصفح."
+    },
+    {
+      "id": "npm",
+      "category": "dev",
+      "name_ar": "npm",
+      "name_en": "npm",
+      "desc_ar": "مدير حزم جافاسكربت."
+    },
+    {
+      "id": "git",
+      "category": "dev",
+      "name_ar": "جِت",
+      "name_en": "Git",
+      "desc_ar": "إدارة الإصدارات (مثبّت أصلًا في نكسورا)."
+    },
+    {
+      "id": "meld",
+      "category": "dev",
+      "name_ar": "مقارنة الملفات",
+      "name_en": "Meld",
+      "desc_ar": "مقارنة ملفات ومجلدات ودمج التغييرات بصريًا."
+    },
+    {
+      "id": "geany",
+      "category": "dev",
+      "name_ar": "محرر جيني",
+      "name_en": "Geany",
+      "desc_ar": "محرر كود خفيف بلا تعقيد."
+    },
+    {
+      "id": "gimp",
+      "category": "design",
+      "name_ar": "جمب",
+      "name_en": "GIMP",
+      "desc_ar": "تحرير الصور والفوتوشوب الحر."
+    },
+    {
+      "id": "inkscape",
+      "category": "design",
+      "name_ar": "إنكسكيب",
+      "name_en": "Inkscape",
+      "desc_ar": "تحرير الرسوم المتجهة SVG، ممتاز للشعارات."
+    },
+    {
+      "id": "krita",
+      "category": "design",
+      "name_ar": "كريتا",
+      "name_en": "Krita",
+      "desc_ar": "رسم رقمي ولوحات فنية."
+    },
+    {
+      "id": "audacity",
+      "category": "design",
+      "name_ar": "أوداسيتي",
+      "name_en": "Audacity",
+      "desc_ar": "تحرير الصوت والتسجيل."
+    },
+    {
+      "id": "vlc",
+      "category": "design",
+      "name_ar": "VLC",
+      "name_en": "VLC",
+      "desc_ar": "مشغل وسائط يفتح أي صيغة تقريبًا."
+    },
+    {
+      "id": "obs-studio",
+      "category": "design",
+      "name_ar": "OBS",
+      "name_en": "OBS Studio",
+      "desc_ar": "تسجيل الشاشة والبث المباشر."
+    },
+    {
+      "id": "handbrake",
+      "category": "design",
+      "name_ar": "هاند بريك",
+      "name_en": "HandBrake",
+      "desc_ar": "تحويل وضغط ملفات الفيديو."
+    },
+    {
+      "id": "thunderbird",
+      "category": "net",
+      "name_ar": "ثندربرد",
+      "name_en": "Thunderbird",
+      "desc_ar": "بريد إلكتروني وتقويم بواجهة عربية."
+    },
+    {
+      "id": "filezilla",
+      "category": "net",
+      "name_ar": "فايل زيلا",
+      "name_en": "FileZilla",
+      "desc_ar": "رفع الملفات عبر FTP وSFTP."
+    },
+    {
+      "id": "remmina",
+      "category": "net",
+      "name_ar": "ريمينا",
+      "name_en": "Remmina",
+      "desc_ar": "الاتصال بسطح مكتب بعيد (RDP وVNC)."
+    },
+    {
+      "id": "transmission-gtk",
+      "category": "net",
+      "name_ar": "ترانسميشن",
+      "name_en": "Transmission",
+      "desc_ar": "تحميل التورنت."
+    },
+    {
+      "id": "keepassxc",
+      "category": "net",
+      "name_ar": "كي باس",
+      "name_en": "KeePassXC",
+      "desc_ar": "خزنة كلمات سر محلية مشفّرة."
+    },
+    {
+      "id": "timeshift",
+      "category": "system",
+      "name_ar": "تايم شيفت",
+      "name_en": "Timeshift",
+      "desc_ar": "نسخ احتياطية للنظام واسترجاعه عند العطل."
+    },
+    {
+      "id": "gparted",
+      "category": "system",
+      "name_ar": "جبارتد",
+      "name_en": "GParted",
+      "desc_ar": "تقسيم الأقراص وإدارة الأقسام."
+    },
+    {
+      "id": "gnome-disk-utility",
+      "category": "system",
+      "name_ar": "أقراص",
+      "name_en": "Disks",
+      "desc_ar": "فحص الأقراص وصحتها وإدارة التشفير."
+    },
+    {
+      "id": "synaptic",
+      "category": "system",
+      "name_ar": "سِنابتك",
+      "name_en": "Synaptic",
+      "desc_ar": "إدارة كل حزم دبيان بقوائم واضحة."
+    },
+    {
+      "id": "bleachbit",
+      "category": "system",
+      "name_ar": "بليتش بت",
+      "name_en": "BleachBit",
+      "desc_ar": "تنظيف الملفات المؤقتة وتوفير مساحة."
+    },
+    {
+      "id": "qalculate-gtk",
+      "category": "system",
+      "name_ar": "آلة حاسبة علمية",
+      "name_en": "Qalculate!",
+      "desc_ar": "حاسبة علمية تفهم الوحدات والعملات."
+    }
+  ],
+  "bundles": [
+    {
+      "id": "bundle-data",
+      "category": "data",
+      "name_ar": "حزمة تحليل البيانات",
+      "name_en": "Data analysis pack",
+      "desc_ar": "بانداس ونمباي وماتبلوتليب وجوبيتر وقراءة Excel ومتصفح SQLite في خطوة واحدة.",
+      "packages": [
+        "python3-pandas",
+        "python3-numpy",
+        "python3-matplotlib",
+        "jupyter-notebook",
+        "python3-openpyxl",
+        "sqlitebrowser"
+      ]
+    },
+    {
+      "id": "bundle-office",
+      "category": "office",
+      "name_ar": "حزمة المكتب",
+      "name_en": "Office pack",
+      "desc_ar": "ليبر أوفيس كاملًا (نصوص وجداول وعروض) مع واجهته العربية.",
+      "packages": [
+        "libreoffice-writer",
+        "libreoffice-calc",
+        "libreoffice-impress",
+        "libreoffice-l10n-ar",
+        "libreoffice-gtk3"
+      ]
+    },
+    {
+      "id": "bundle-arabic",
+      "category": "arabic",
+      "name_ar": "حزمة العمل بالعربية",
+      "name_en": "Arabic work pack",
+      "desc_ar": "قراءة النصوص العربية من الصور، تدقيق إملائي، وخط شهرزاد للطباعة.",
+      "packages": [
+        "tesseract-ocr",
+        "tesseract-ocr-ara",
+        "hunspell-ar",
+        "fonts-sil-scheherazade"
+      ]
+    },
+    {
+      "id": "bundle-dev",
+      "category": "dev",
+      "name_ar": "حزمة المطوّر",
+      "name_en": "Developer pack",
+      "desc_ar": "أدوات البناء وبايثون ونود ومحرر ومقارنة ملفات.",
+      "packages": [
+        "build-essential",
+        "python3-pip",
+        "python3-venv",
+        "nodejs",
+        "npm",
+        "meld",
+        "geany"
+      ]
+    }
+  ],
+  "protected": [
+    "xfce4-session",
+    "xfce4-panel",
+    "xfdesktop4",
+    "xfwm4",
+    "lightdm",
+    "lightdm-gtk-greeter",
+    "firefox-esr",
+    "python3-gi",
+    "gir1.2-gtk-3.0",
+    "xorg",
+    "network-manager",
+    "plymouth",
+    "nexora-security",
+    "nexora-datalab",
+    "nexora-store",
+    "nexora-system",
+    "nexora-welcome"
+  ]
+}

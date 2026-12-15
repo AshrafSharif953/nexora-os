@@ -13,8 +13,8 @@ set -euo pipefail
 BUILD="${1:-build}"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 INC="$SRC/$BUILD/config/includes.chroot"
-VER="${NEXORA_VERSION:-0.5.1}"
-CODENAME="${NEXORA_CODENAME:-fajr}"
+VER="${NEXORA_VERSION:-0.6.0}"
+CODENAME="${NEXORA_CODENAME:-shuruq}"
 INSTALLER="${NEXORA_INSTALLER:-live}"
 
 [ -d "$SRC/$BUILD/config" ] || { echo "stage-branding: $BUILD/config not found (run build-iso.sh)"; exit 1; }
@@ -96,6 +96,16 @@ install -m 0755 "$SRC/system-manager/nexora-system/nexora-system-helper" "$INC/u
 install -m 0755 "$SRC/cybersecurity/nexora-security/nexora-security.py" "$INC/usr/local/bin/nexora-security"
 install -m 0644 "$SRC/cybersecurity/nexora-security/nexora-security.desktop" "$INC/usr/share/applications/nexora-security.desktop"
 install -m 0755 "$SRC/cybersecurity/nexora-security/nexora-security-helper" "$INC/usr/local/libexec/nexora-security-helper"
+# ---- data lab and store (0.6.0) ----
+mkdir -p "$INC/usr/share/nexora/datalab/samples" "$INC/usr/share/nexora/store"
+install -m 0755 "$SRC/data-lab/nexora-datalab.py" "$INC/usr/local/bin/nexora-datalab"
+install -m 0644 "$SRC/data-lab/nexora-datalab.desktop" "$INC/usr/share/applications/nexora-datalab.desktop"
+cp -a "$SRC/data-lab/samples/." "$INC/usr/share/nexora/datalab/samples/"
+install -m 0755 "$SRC/app-store/nexora-store.py" "$INC/usr/local/bin/nexora-store"
+install -m 0755 "$SRC/app-store/nexora-store-helper" "$INC/usr/local/libexec/nexora-store-helper"
+install -m 0644 "$SRC/app-store/nexora-store.desktop" "$INC/usr/share/applications/nexora-store.desktop"
+install -m 0644 "$SRC/app-store/catalog.json" "$INC/usr/share/nexora/store/catalog.json"
+
 install -m 0755 "$SRC/desktop/nexora-set-wallpaper" "$INC/usr/local/bin/nexora-set-wallpaper"
 install -m 0644 "$SRC/desktop/nexora-set-wallpaper.desktop" "$INC/etc/xdg/autostart/nexora-set-wallpaper.desktop"
 install -m 0644 "$SRC/cybersecurity/nexora-security-check/nexora-security-check.desktop" "$INC/usr/share/applications/nexora-security-check.desktop"

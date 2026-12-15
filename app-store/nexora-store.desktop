@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA Store
+Name[ar]=متجر نكسورا
+Comment=Free software from the Debian archive, in Arabic, one click away
+Comment[ar]=برامج حرّة ومجانية من مستودع دبيان، بالعربية، بضغطة واحدة
+Exec=/usr/local/bin/nexora-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;Settings;
+Keywords=store;install;software;packages;متجر;تثبيت;برامج;
+StartupNotify=true

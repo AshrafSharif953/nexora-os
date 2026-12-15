@@ -81,8 +81,45 @@ if [ -x /usr/bin/firefox-esr ]; then
     update-alternatives --set x-www-browser /usr/bin/firefox-esr >/dev/null 2>&1 || true
 fi
 
+# --- the store catalog must name packages that exist in this release -----
+# A store entry that points at a package the archive does not have is a broken button,
+# so the build refuses it. When the apt lists cannot answer even for bash, they are
+# unusable and this check has nothing to say, so it says so and lets the build continue.
+if [ -r /usr/share/nexora/store/catalog.json ]; then
+    if python3 - <<'CATALOGCHECK'
+import json
+import subprocess
+import sys
+
+catalog = json.load(open("/usr/share/nexora/store/catalog.json", encoding="utf-8"))
+names = sorted({entry["id"] for entry in catalog["packages"]}
+               | {name for bundle in catalog["bundles"] for name in bundle["packages"]})
+if not names:
+    sys.exit(0)
+probe = subprocess.run(["apt-cache", "show", "bash"], capture_output=True, text=True)
+if probe.returncode != 0 or not probe.stdout.strip():
+    print("NEXORA: apt lists are not usable here, skipping the store catalog check")
+    sys.exit(0)
+missing = [name for name in names
+           if not subprocess.run(["apt-cache", "show", name],
+                                 capture_output=True, text=True).stdout.strip()]
+if missing:
+    print("NEXORA: the store catalog names packages this archive does not have: "
+          + ", ".join(missing))
+    sys.exit(1)
+print("NEXORA: store catalog checked, all %d packages exist in the archive" % len(names))
+CATALOGCHECK
+    then
+        :
+    else
+        echo "NEXORA: the store catalog check failed"
+        exit 1
+    fi
+fi
+
 # --- permissions for the live user's skel -------------------------------
 chmod 0755 /usr/local/bin/nexora-welcome /usr/local/bin/nexora-security-check /usr/local/bin/nexora-security /usr/local/libexec/nexora-security-helper 2>/dev/null || true
+chmod 0755 /usr/local/bin/nexora-datalab /usr/local/bin/nexora-store /usr/local/libexec/nexora-store-helper 2>/dev/null || true
 if [ -d /etc/skel/Desktop ]; then
     chmod 0755 /etc/skel/Desktop
     find /etc/skel/Desktop -maxdepth 1 -name '*.desktop' -exec chmod 0755 {} + 2>/dev/null || true

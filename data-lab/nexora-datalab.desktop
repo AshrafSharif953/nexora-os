@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA Data Lab
+Name[ar]=مختبر البيانات نكسورا
+Comment=Open CSV, Excel, JSON or SQLite, describe the columns, group, query and chart
+Comment[ar]=افتح CSV أو Excel أو JSON أو SQLite، احسب الإحصاء، جمّع، استعلم، وارسم
+Exec=/usr/local/bin/nexora-datalab %f
+MimeType=text/csv;text/tab-separated-values;application/json;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;
+Icon=x-office-spreadsheet
+Terminal=false
+Categories=Office;Utility;Science;Math;
+Keywords=data;csv;excel;sqlite;chart;statistics;بيانات;إحصاء;رسم;
+StartupNotify=true

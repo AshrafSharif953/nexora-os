@@ -1,5 +1,46 @@
 # Release notes
 
+## 0.6.0 "Shuruq" (2026-12-15)
+
+The first round that adds capability instead of fixing what was already promised. The
+question was what an Arabic distribution for data work is still missing, and the
+answer was two applications and a set of packages the image is too small to hold.
+
+### مختبر البيانات — NEXORA Data Lab
+
+A workbench for the files people actually have: CSV and TSV in any delimiter, UTF-8 or
+the CP1256 code page that older Arabic spreadsheets still export, JSON, SQLite, and
+Excel through openpyxl. It types every column, reports count, missing, distinct, sum,
+mean, median, standard deviation, min and max, groups and aggregates, runs one
+read-only SQL statement over the loaded table, and draws bar, line or pie charts.
+
+Two details are the reason it is worth having in Arabic: ١٢٠ is the number 120 and
+"غير متوفر" is a missing value rather than a zero, and the charts are drawn with cairo
+and shaped with Pango, so Arabic labels join up and the bars run right to left.
+
+It also runs headless (`--stats`, `--group`, `--query`, `--chart`), which is how the
+tests check it and how it can be used in a script.
+
+### متجر نكسورا — NEXORA Store
+
+The ISO is capped at 2 GiB by the GitHub release limit, so LibreOffice and the Python
+data stack cannot be inside it. They are now one click away instead: 48 free packages
+from the Debian `main` archive and four bundles (data analysis, office, Arabic work,
+developer), described in Arabic, installed by the system's own apt.
+
+The store runs as the user. Root work goes through one helper started by `pkexec`, and
+that helper only accepts package names that are in the shipped catalog, at most twelve
+at a time, never anything on the protected list (the desktop, the display manager, the
+browser, the NEXORA applications). The build checks every catalog name against the
+archive it builds from, so a typo fails the build rather than shipping a dead button.
+
+### Smaller things
+
+The image now carries `python3-cairo` and `python3-gi-cairo` (the charts) and
+`python3-openpyxl` (Excel files open without installing anything). Both applications
+have desktop entries, launchers on the desktop, and file-manager integration for CSV,
+JSON and XLSX.
+
 ## 0.5.1 "Fajr" (2026-12-15)
 
 A correction to 0.5.0, which shipped with the wallpaper claim above and did not keep it.

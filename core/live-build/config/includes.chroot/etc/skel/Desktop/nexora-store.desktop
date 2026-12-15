@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Store
+Name[ar]=المتجر
+Comment=Free software from the Debian archive
+Comment[ar]=برامج حرّة ومجانية من مستودع دبيان
+Exec=/usr/local/bin/nexora-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+StartupNotify=true

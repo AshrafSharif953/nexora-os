@@ -1,0 +1,99 @@
+#!/bin/bash
+# NEXORA Store privileged helper.
+#
+# The only part of the store that runs as root. nexora-store.py starts it through
+# pkexec with the exact package names it wants, and this script accepts nothing that
+# is not in the shipped catalog. It never builds a shell string from user input: the
+# names go to apt-get as separate arguments after `--`.
+#
+#   nexora-store-helper --check install <package>...
+#   nexora-store-helper install <package>...
+#   nexora-store-helper remove <package>...
+#
+# NEXORA_STORE_CATALOG is only for the test suite, which points it at the copy in the
+# repository instead of the one installed in /usr/share.
+set -euo pipefail
+
+CATALOG="${NEXORA_STORE_CATALOG:-/usr/share/nexora/store/catalog.json}"
+MAX_PACKAGES=12
+
+usage() {
+    echo "usage: nexora-store-helper [--check] install|remove <package>..." >&2
+    exit 2
+}
+
+check_only=0
+if [ "${1:-}" = "--check" ]; then
+    check_only=1
+    shift
+fi
+
+action="${1:-}"
+[ "$#" -ge 2 ] || usage
+[ "$action" = "install" ] || [ "$action" = "remove" ] || usage
+shift
+
+[ "$#" -le "$MAX_PACKAGES" ] || { echo "nexora-store-helper: too many packages (max $MAX_PACKAGES)" >&2; exit 2; }
+[ -r "$CATALOG" ] || { echo "nexora-store-helper: catalog not found at $CATALOG" >&2; exit 4; }
+
+# Ask python for the catalog's package ids and the protected list, once, as two files.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+python3 - "$CATALOG" "$work" <<'PY'
+import json, sys
+catalog_path, out_dir = sys.argv[1], sys.argv[2]
+with open(catalog_path, encoding="utf-8") as handle:
+    catalog = json.load(handle)
+allowed = {entry["id"] for entry in catalog.get("packages", [])}
+for bundle in catalog.get("bundles", []):
+    allowed.update(bundle.get("packages", []))
+open(out_dir + "/allowed", "w", encoding="utf-8").write("\n".join(sorted(allowed)))
+open(out_dir + "/protected", "w", encoding="utf-8").write("\n".join(catalog.get("protected", [])))
+PY
+
+for package in "$@"; do
+    # A package name, nothing else: no slashes, no spaces, no leading dash.
+    if ! printf '%s' "$package" | grep -Eq '^[a-z0-9][a-z0-9+.-]{1,60}$'; then
+        echo "nexora-store-helper: refused a name that is not a package name: $package" >&2
+        exit 2
+    fi
+    # The system check comes first, so removing the desktop fails with the reason that
+    # matters instead of "not in the catalog".
+    if grep -qx -- "$package" "$work/protected"; then
+        echo "nexora-store-helper: $package is part of the system, it cannot be removed here" >&2
+        exit 2
+    fi
+    if ! grep -qx -- "$package" "$work/allowed"; then
+        echo "nexora-store-helper: $package is not in the NEXORA catalog" >&2
+        exit 2
+    fi
+done
+
+if [ "$check_only" -eq 1 ]; then
+    echo "ok: arguments accepted"
+    exit 0
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "nexora-store-helper: must run as root (through pkexec)" >&2
+    exit 3
+fi
+
+command -v apt-get >/dev/null 2>&1 || { echo "nexora-store-helper: apt-get is missing" >&2; exit 4; }
+export LC_ALL=C
+export DEBIAN_FRONTEND=noninteractive
+export APT_LISTCHANGES_FRONTEND=none
+
+case "$action" in
+    install)
+        # Refresh the lists first: a stale index is the usual reason a first install
+        # fails on a fresh system, and it is the one failure the person cannot fix.
+        apt-get -q update
+        apt-get -q -y --no-install-recommends -- install "$@"
+        ;;
+    remove)
+        # No autoremove: removing one application must not take the desktop with it.
+        apt-get -q -y -- remove "$@"
+        ;;
+esac
+echo "nexora-store-helper: done"

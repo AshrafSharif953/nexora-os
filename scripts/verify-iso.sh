@@ -71,6 +71,14 @@ has_file usr/share/themes/Nexora-Dark/xfwm4/themerc
 # wallpaper config has to be called xfce4-desktop.xml; xfdesktop.xml is silently ignored
 has_text etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml 'nexora-wallpaper.png'
 has_text etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml 'nexora-wallpaper.png'
+has_file usr/local/bin/nexora-datalab
+has_file usr/share/applications/nexora-datalab.desktop
+has_file usr/share/nexora/datalab/samples/مبيعات.csv
+has_file usr/local/bin/nexora-store
+has_file usr/local/libexec/nexora-store-helper
+has_file usr/share/nexora/store/catalog.json
+has_text usr/share/nexora/store/catalog.json 'python3-pandas'
+has_file usr/bin/python3
 has_file usr/local/bin/nexora-set-wallpaper
 has_file etc/xdg/autostart/nexora-set-wallpaper.desktop
 has_file usr/share/plymouth/themes/nexora/logo.png

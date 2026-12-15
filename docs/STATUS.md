@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-# حالة المشروع — NEXORA OS 0.5.1 «فجر»
+# حالة المشروع — NEXORA OS 0.6.0 «شروق»
 
 آخر تحديث: 2026-12-15. هذا الملف هو المصدر الوحيد للحقيقة.
 
@@ -18,6 +18,8 @@
 | مدير نظام نكسورا | جمع البيانات على جهاز البناء + سياسة الصلاحيات + رفض المساعد المُميّز للأوامر غير المسموحة: 25 فحصًا |
 | تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0 ومُتحقَّق منها في ISO منشور، والبناء يفشل الآن إن بقيت التسمية دبيان، والخطاف نفسه مُختبر: 12 فحصًا |
 | سجل الاختبارات كاملًا | `docs/TESTING.md`: 139 فحصًا، صفر فشل |
+| **مختبر البيانات** (جديد في 0.6.0) | تطبيق GTK عربي أولًا: CSV/TSV بكل الفواصل وبترميز UTF-8 وCP1256، وJSON وSQLite وExcel، ونوع لكل عمود وإحصاؤه، وتجميع، واستعلام SQL للقراءة فقط، ورسم أعمدة/خط/دائري بخطوط عربية موصولة واتجاه من اليمين. الأرقام العربية الهندية (١٢٠) تُقرأ كأرقام، و«غير متوفر» قيمة ناقصة لا صفر. 46 فحصًا، ويعمل أيضًا من سطر الأوامر |
+| **متجر نكسورا** (جديد في 0.6.0) | 48 حزمة مجانية من مستودع دبيان و4 حزم جاهزة، بوصف عربي، وتثبيت عبر apt بمساعد واحد تحت pkexec لا يقبل إلا أسماء في الكتالوج ولا يمسّ حزم النظام. البناء يفشل لو كان اسم في الكتالوج غير موجود في الأرشيف. 29 فحصًا |
 | **تثبيت كامل من البداية للنهاية في QEMU** (جديد في 0.4.0) | التشغيل 18: تثبيت غير مراقب على قرص virtio، 176 صورة شاشة للخطوات، ثم إقلاع القرص نفسه والدخول عليه: `NEXORA OS 0.4.0 (fajr)`، `nexora@nexora:~$`، و`/etc/os-release` من النظام المثبّت يقول نكسورا 0.4.0 |
 | **شاشة الإقلاع وزخرفة النوافذ وخلفية سطح المكتب** (0.5.0، والخلفية مُتحقَّق منها في 0.5.1) | شاشة plymouth على الشاشة (`live-frame-03`: شعار نكسورا على خلفية داكنة)، وشريط عنوان داكن بالعربية على نافذة طرفية في النظام المثبّت، و`.disk/info` يقول «NEXORA OS 0.5.1 (fajr)»، وخلفية نكسورا ظاهرة على سطح المكتب في صورة اختبار التثبيت (التشغيل 49544098419) |
 
@@ -45,7 +47,7 @@
 | 4 | زخرفة النوافذ (xfwm4) ثيمها «Default» | متوسطة | **أُصلح في 0.5.0**: ثيم `Nexora-Dark` بمحتوياته، وصورة سطح المكتب من التشغيل 49526725219 تُظهر شريط عنوان داكنًا بالعربية |
 | 5 | شاشة الإقلاع (plymouth) لم تُرَ على شاشة حقيقية؛ اختبار الإقلاع يرى نهاية الإقلاع لا شاشة الإقلاع نفسها | متوسطة | مسجّل |
 | 6 | تخطيط اللوحة وملفات xfconf | متوسطة | **أُصلح في 0.5.0**: اللوحة وأيقونات سطح المكتب ظهرت في جلسة حقيقية. أما الخلفية فبقت خلفية XFCE الافتراضية، وهو العيب 14 |
-| 8 | LibreOffice غير موجود (حد 2 جيجابايت) | متوسطة | مسجّل |
+| 8 | LibreOffice غير موجود (حد 2 جيجابايت) | متوسطة | **حُلّ عمليًا في 0.6.0**: المتجر يثبّت حزمة المكتب بضغطة واحدة من مستودع دبيان، والصورة تبقى تحت السقف |
 | 9 | `LANGUAGE=ar` يجعل التطبيقات غير المترجمة ترجع للإنجليزية، فتُخلط اللغات في بعض النوافذ | منخفضة | مسجّل (لا يزال) |
 | 10 | الهامش تحت سقف 2 جيجابايت ضيّق (‏41.8 ميجابايت في 0.2.0)؛ أي إضافة كبيرة تحتاج حذف غيرها | قيد | مسجّل، والبناء يفشل عند تجاوز السقف |
 | 11 | واجهات GTK لا يختبرها أي اختبار آلي؛ صورة الإقلاع تُثبت أنها تُرسم، لا أنها تعمل | بنيوية | مسجّل |
@@ -92,7 +94,7 @@
 
 ---
 
-# Project status — NEXORA OS 0.5.1 "Fajr"
+# Project status — NEXORA OS 0.6.0 "Shuruq"
 
 Last updated: 2026-12-15. This file is the single source of truth.
 
@@ -110,6 +112,8 @@ Last updated: 2026-12-15. This file is the single source of truth.
 | NEXORA System Manager | Data collection on the build host, the privilege policy, and 25 checks that the privileged helper refuses everything it must refuse |
 | Boot menu labelled "NEXORA OS" | Fixed in 0.2.0 and verified in a published ISO; the build fails if the menu is still Debian's; the hook has 12 checks |
 | A full test log | `docs/TESTING.md`: 139 checks, 0 failures |
+| **Data Lab** (new in 0.6.0) | An Arabic-first GTK workbench: CSV/TSV in any delimiter and in UTF-8 or CP1256, JSON, SQLite and Excel; every column typed and described; grouping and aggregation; one read-only SQL statement; bar, line and pie charts with shaped Arabic labels, drawn right to left. Arabic-Indic digits are numbers and "غير متوفر" is missing rather than zero. 46 checks, and it also runs headless |
+| **NEXORA Store** (new in 0.6.0) | 48 free Debian packages and 4 bundles with Arabic descriptions, installed through apt by one pkexec helper that accepts only catalog names and never touches system packages. The build fails if a catalog name is not in the archive. 29 checks |
 | **A full install end to end in QEMU** (new in 0.4.0) | Run 18: an unattended install onto a virtio disk, 176 screenshots of the steps, then the disk itself booted and logged into: `NEXORA OS 0.4.0 (fajr)`, `nexora@nexora:~$`, and `/etc/os-release` on the installed system says NEXORA 0.4.0 |
 | **Boot splash, window decorations, desktop wallpaper** (0.5.0; the wallpaper proven in 0.5.1) | The plymouth splash is on screen (`live-frame-03`: the NEXORA mark on a dark background), a dark Arabic titlebar on a terminal window in the installed system, `.disk/info` reads "NEXORA OS 0.5.1 (fajr)", and the NEXORA wallpaper is on the desktop in the install test's screenshot (run 49544098419) |
 
@@ -137,7 +141,7 @@ updates · NEXORA `.deb` packages.
 | 4 | Window decorations are the xfwm4 "Default" theme | medium | **Fixed in 0.5.0**: a `Nexora-Dark` xfwm4 theme ships, and the desktop screenshot from run 49526725219 shows a dark Arabic titlebar |
 | 5 | The plymouth splash has never been seen | medium | **Fixed in 0.5.0**: plymouth skipped the splash because a serial console was on the command line; `plymouth.ignore-serial-consoles` fixed it, and `live-frame-03` shows the NEXORA mark on screen |
 | 6 | The panel layout and xfconf files | medium | **Fixed in 0.5.0**: the panel and desktop icons rendered in a real session. The wallpaper still did not apply, which is defect 14 |
-| 8 | LibreOffice is absent (2 GiB release limit) | medium | Recorded |
+| 8 | LibreOffice is absent (2 GiB release limit) | medium | **Addressed in 0.6.0**: the store installs the office pack in one click from the Debian archive, and the image stays under the cap |
 | 9 | `LANGUAGE=ar` makes untranslated applications fall back to English, so some stock dialogs mix languages | low | Recorded |
 | 10 | Headroom under the 2 GiB cap is thin (41.8 MB at 0.2.0): any large addition needs something removed | constraint | Recorded; the build fails when the cap is crossed |
 | 11 | No automated test exercises a GTK interface; the boot screenshot shows it renders, not that it works | structural | Recorded |
