@@ -114,6 +114,47 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  # The install test is the one that answers "does the installer produce a system that
+  # boots". It runs unattended, screenshots every step, then boots the disk it wrote. Like
+  # the boot test it reports rather than blocks, so a slow emulated runner cannot withhold
+  # an image that passed every content check.
+  install-test:
+    name: Install NEXORA OS in QEMU
+    needs: build
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the ISO
+        uses: actions/download-artifact@v4
+        with:
+          name: nexora-os-${{ env.NEXORA_VERSION }}-amd64
+          path: dist
+
+      - name: Install QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils
+          qemu-system-x86_64 --version
+          if [ -w /dev/kvm ]; then echo "kvm: available"; else echo "kvm: not available, the guest will be emulated"; fi
+
+      - name: Install the ISO into a disk, then boot that disk
+        run: |
+          ls -l dist/
+          bash scripts/ci-install-test.sh dist/nexora-os-${{ env.NEXORA_VERSION }}-amd64.iso dist/install-evidence
+
+      - name: Upload install evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-os-install-evidence
+          path: dist/install-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
   publish:
     name: Publish the nightly release
     needs: build

@@ -89,4 +89,26 @@ for cfg in "$ROOT"/isolinux/install.cfg \
     fi
 done
 
+# --- 3. an unattended entry, for the install test and for hands-off installs -------
+# Written after the branding and preseed rewrites above so nothing else edits this block.
+AUTO_PRESEED="$REPO/installer/nexora-preseed-auto.cfg"
+if [ -f "$AUTO_PRESEED" ]; then
+    python3 "$REPO/scripts/brand-installer.py" "$gtk_initrd" \
+        --preseed "$AUTO_PRESEED" --preseed-name preseed-auto.cfg
+    if ! grep -q '^label nexora-auto' "$ROOT/isolinux/install.cfg" 2>/dev/null; then
+        cat >> "$ROOT/isolinux/install.cfg" <<'AUTOENTRY'
+
+label nexora-auto
+	menu label Install NEXORA OS (unattended)
+	linux /install/gtk/vmlinuz
+	initrd /install/gtk/initrd.gz
+	append vga=788 auto=true priority=critical console=ttyS0,115200 console=tty0 --- preseed/file=/preseed-auto.cfg quiet
+AUTOENTRY
+        echo "NEXORA: unattended install entry added (label nexora-auto)"
+    fi
+else
+    echo "NEXORA installer branding: unattended preseed missing at $AUTO_PRESEED" >&2
+    exit 1
+fi
+
 echo "NEXORA: installer branded ($branded initrd(s)), Arabic preseed in place"

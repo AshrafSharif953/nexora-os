@@ -200,6 +200,18 @@ def main():
         check("the build guard checks the same preseed path the hook writes",
               "preseed/file=/preseed.cfg" in build_iso, "build-iso.sh still looks elsewhere")
 
+        # the unattended entry and its own preseed, which the install test boots
+        auto_preseed = os.path.join(ROOT, "installer", "nexora-preseed-auto.cfg")
+        rc4, out4 = run([sys.executable, SCRIPT, os.path.join(binary, "install", "gtk", "initrd.gz"),
+                         "--list"])
+        check("hook put the unattended preseed inside the installer initrd",
+              "preseed-auto.cfg %d bytes" % os.path.getsize(auto_preseed) in out4, out4.strip())
+        check("install entry for the unattended install exists",
+              "label nexora-auto" in isolinux and
+              "preseed/file=/preseed-auto.cfg" in isolinux, isolinux[-400:])
+        check("the unattended entry keeps the serial console",
+              "console=ttyS0,115200" in isolinux.split("label nexora-auto")[-1], isolinux[-300:])
+
         grub = open(os.path.join(binary, "boot", "grub", "install_start.cfg")).read()
         check("grub install entry references the preseed",
               "preseed/file=/preseed.cfg" in grub, grub)

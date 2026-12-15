@@ -1,0 +1,247 @@
+#!/bin/bash
+# Install NEXORA OS end to end in QEMU, then boot what was installed.
+#
+#   scripts/ci-install-test.sh <iso> [outdir]
+#
+# Phase 1 boots the ISO, picks the unattended install entry, and lets debian-installer
+# run with no keyboard. Every 20 seconds it screenshots the screen, so the artifact holds
+# the actual sequence of installer screens (in Arabic, which is the point), and it stops
+# when the installer reports that it is done or the clock runs out.
+#
+# Phase 2 detaches the CD, boots the disk the installer wrote, and waits for the login
+# prompt on the serial console. That is the proof that what the installer produced is a
+# system that starts.
+#
+# The unattended profile is installer/nexora-preseed-auto.cfg. It is a test profile: it
+# uses a weak password and installs Debian's base system, not the NEXORA desktop.
+#
+#   NEXORA_INSTALL_MAX_WAIT   seconds allowed for the install (default 3300)
+#   NEXORA_BOOT_MAX_WAIT      seconds allowed for the installed system to reach a login
+#                             prompt (default 900)
+set -uo pipefail
+
+ISO="${1:?usage: ci-install-test.sh <iso> [outdir]}"
+OUT="${2:-dist/install-evidence}"
+mkdir -p "$OUT"
+INSTALL_WAIT="${NEXORA_INSTALL_MAX_WAIT:-3300}"
+BOOT_WAIT="${NEXORA_BOOT_MAX_WAIT:-900}"
+
+ACCEL=""
+if [ -w /dev/kvm ]; then
+    ACCEL="-enable-kvm -cpu host"
+    echo "accelerator: kvm"
+else
+    echo "accelerator: tcg (no /dev/kvm on this runner, so the guest is fully emulated)"
+fi
+
+DISK="$OUT/disk.qcow2"
+rm -f "$DISK"
+
+monitor() {  # monitor <socket> <command...>
+    local sock="$1"; shift
+    python3 - "$sock" "$@" <<'PY'
+import socket, sys, time
+sock_path = sys.argv[1]
+commands = sys.argv[2:]
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.connect(sock_path)
+time.sleep(0.3)
+try:
+    s.recv(65536)
+except OSError:
+    pass
+for cmd in commands:
+    s.sendall((cmd + "\n").encode())
+    time.sleep(0.4)
+    try:
+        s.recv(65536)
+    except OSError:
+        pass
+s.close()
+PY
+}
+
+ppm2png() {  # ppm2png <in.ppm> <out.png>
+    python3 - "$1" "$2" <<'PY'
+import struct, sys, zlib
+src, dst = sys.argv[1], sys.argv[2]
+raw = open(src, 'rb').read()
+if not raw.startswith(b'P6'):
+    sys.exit("not a binary PPM")
+vals, i = [], 2
+while len(vals) < 3:
+    while raw[i:i+1].isspace():
+        i += 1
+    if raw[i:i+1] == b'#':
+        while raw[i:i+1] != b'\n':
+            i += 1
+        continue
+    j = i
+    while not raw[j:j+1].isspace():
+        j += 1
+    vals.append(int(raw[i:j]))
+    i = j
+i += 1
+w, h, _ = vals
+px = raw[i:i + w * h * 3]
+rows = b''.join(b'\x00' + px[y * w * 3:(y + 1) * w * 3] for y in range(h))
+def chunk(kind, data):
+    body = kind + data
+    return struct.pack('>I', len(data)) + body + struct.pack('>I', zlib.crc32(body) & 0xffffffff)
+png = (b'\x89PNG\r\n\x1a\n'
+       + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+       + chunk(b'IDAT', zlib.compress(rows, 9))
+       + chunk(b'IEND', b''))
+open(dst, 'wb').write(png)
+PY
+}
+
+shoot() {  # shoot <socket> <outfile.png>
+    local sock="$1" png="$2" ppm="${2%.png}.ppm"
+    rm -f "$ppm" "$png"
+    monitor "$sock" "screendump $ppm"
+    sleep 1
+    [ -s "$ppm" ] || return 1
+    ppm2png "$ppm" "$png" && rm -f "$ppm"
+}
+
+wait_for() {  # wait_for <logfile> <seconds> <marker...>
+    local log="$1" limit="$2"; shift 2
+    local waited=0
+    while [ "$waited" -lt "$limit" ]; do
+        for marker in "$@"; do
+            if grep -qi -- "$marker" "$log" 2>/dev/null; then
+                echo "reached: '$marker' after ${waited}s"
+                return 0
+            fi
+        done
+        sleep 10
+        waited=$((waited + 10))
+    done
+    echo "FAIL: none of [$*] appeared within ${limit}s"
+    return 1
+}
+
+save_tail() {
+    local log="$1" dest="$2"
+    {
+        echo "# $log ($(wc -c < "$log" 2>/dev/null || echo 0) bytes)"
+        echo "# last 100 lines"
+        tail -100 "$log" 2>/dev/null || echo "(no log)"
+    } > "$dest"
+}
+
+# ------------------------------------------------------------------ phase 1: install
+echo "== phase 1: unattended install"
+qemu-img create -f qcow2 "$DISK" 12G >/dev/null
+SOCK="$OUT/mon-install.sock"
+LOG="$OUT/serial-install.log"
+rm -f "$SOCK" "$LOG"
+
+qemu-system-x86_64 \
+    -m 3072 -smp 2 $ACCEL \
+    -cdrom "$ISO" -boot d \
+    -drive "file=$DISK,format=qcow2,if=virtio,cache=unsafe" \
+    -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+    -display none -vga std \
+    -serial "file:$LOG" \
+    -monitor "unix:$SOCK,server,nowait" \
+    -no-reboot -no-shutdown \
+    > "$OUT/qemu-install.out" 2>&1 &
+PID=$!
+
+install_ok=0
+started=0
+waited=0
+step=0
+# Wait for the boot menu, then jump straight to the unattended entry by its label. The
+# menu order is not something to count on; a label typed at the isolinux prompt is.
+while [ "$waited" -lt 600 ]; do
+    sleep 10
+    waited=$((waited + 10))
+    if shoot "$SOCK" "$OUT/install-00-menu.png" 2>/dev/null; then
+        started=1
+        break
+    fi
+done
+if [ "$started" -eq 1 ]; then
+    monitor "$SOCK" "sendkey esc"
+    sleep 2
+    for key in n e x o r a minus a u t o; do
+        monitor "$SOCK" "sendkey $key"
+    done
+    monitor "$SOCK" "sendkey ret"
+fi
+
+waited=0
+while [ "$waited" -lt "$INSTALL_WAIT" ]; do
+    sleep 20
+    waited=$((waited + 20))
+    step=$((step + 1))
+    shoot "$SOCK" "$OUT/install-step-$(printf '%02d' "$step").png" 2>/dev/null || true
+    if grep -qi "Installation complete" "$LOG" 2>/dev/null; then
+        echo "the installer reported that it finished after ${waited}s"
+        install_ok=1
+        break
+    fi
+    if grep -qi "NEXORA-AUTO-INSTALL-STARTED" "$LOG" 2>/dev/null && [ "$step" -gt 1 ]; then
+        echo "the unattended profile is running (marker seen)"
+    fi
+done
+
+shoot "$SOCK" "$OUT/install-final.png" 2>/dev/null || true
+save_tail "$LOG" "$OUT/serial-install-tail.txt"
+kill "$PID" 2>/dev/null
+wait "$PID" 2>/dev/null
+
+if grep -qi "NEXORA-AUTO-INSTALL-STARTED" "$LOG" 2>/dev/null; then
+    echo "preseed: the unattended profile was read (marker in the serial log)"
+else
+    echo "preseed: NO MARKER, the unattended profile was not read"
+    install_ok=0
+fi
+[ "$install_ok" -eq 1 ] || echo "FAIL: the install did not report completion"
+
+# ------------------------------------------------------- phase 2: boot what was installed
+echo "== phase 2: boot the installed system"
+SOCK="$OUT/mon-installed.sock"
+LOG="$OUT/serial-installed.log"
+rm -f "$SOCK" "$LOG"
+qemu-system-x86_64 \
+    -m 3072 -smp 2 $ACCEL \
+    -drive "file=$DISK,format=qcow2,if=virtio,cache=unsafe" \
+    -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
+    -display none -vga std \
+    -serial "file:$LOG" \
+    -monitor "unix:$SOCK,server,nowait" \
+    -no-reboot -no-shutdown \
+    > "$OUT/qemu-installed.out" 2>&1 &
+PID=$!
+
+boot_ok=0
+if wait_for "$LOG" "$BOOT_WAIT" "login:" "Reached target Multi-User"; then
+    sleep 10
+    shoot "$SOCK" "$OUT/installed-login.png" 2>/dev/null && boot_ok=1
+    # log in over the serial console and prove the account the installer created works
+    monitor "$SOCK" "sendkey n" "sendkey e" "sendkey x" "sendkey o" "sendkey r" "sendkey a" "sendkey ret"
+    sleep 8
+    monitor "$SOCK" "sendkey n" "sendkey e" "sendkey x" "sendkey o" "sendkey r" "sendkey a" "sendkey ret"
+    sleep 8
+    shoot "$SOCK" "$OUT/installed-shell.png" 2>/dev/null || true
+    if grep -qi "nexora@" "$LOG" 2>/dev/null; then
+        echo "logged in to the installed system as nexora"
+        boot_ok=2
+    fi
+fi
+save_tail "$LOG" "$OUT/serial-installed-tail.txt"
+kill "$PID" 2>/dev/null
+wait "$PID" 2>/dev/null
+
+echo "== result"
+echo "install completed:        $([ "$install_ok" -eq 1 ] && echo PASS || echo FAIL)"
+echo "installed system boots:   $([ "$boot_ok" -ge 1 ] && echo PASS || echo FAIL)"
+echo "login on the installed system: $([ "$boot_ok" -eq 2 ] && echo PASS || echo FAIL)"
+ls -l "$OUT" | head -20
+rm -f "$DISK"
+[ "$install_ok" -eq 1 ] && [ "$boot_ok" -eq 2 ] || exit 1
+echo "install-test: OK"

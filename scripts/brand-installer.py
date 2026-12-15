@@ -13,7 +13,7 @@ members) is copied verbatim, so the result differs from the original only in the
 replaced entries.
 
     brand-installer.py <initrd.gz> <banner.png>
-    brand-installer.py <initrd.gz> --preseed <preseed.cfg>
+    brand-installer.py <initrd.gz> --preseed <preseed.cfg> [--preseed-name preseed.cfg]
     brand-installer.py <initrd.gz> --list
 """
 import gzip
@@ -99,10 +99,13 @@ def main(argv):
     list_only = "--list" in argv
     banner = None
     preseed = None
+    preseed_name = PRESEED_NAME
     args = argv[2:]
     for i, arg in enumerate(args):
         if arg == "--preseed":
             preseed = args[i + 1] if i + 1 < len(args) else None
+        elif arg == "--preseed-name":
+            preseed_name = args[i + 1] if i + 1 < len(args) else PRESEED_NAME
         elif not arg.startswith("--"):
             banner = arg
 
@@ -113,7 +116,7 @@ def main(argv):
 
     if list_only:
         for name, mode, _header, body in entries:
-            if name in TARGETS or name == PRESEED_NAME:
+            if name in TARGETS or name.startswith("preseed"):
                 print("%s %d bytes" % (name, len(body)))
         return 0
 
@@ -129,12 +132,12 @@ def main(argv):
         found = False
         new_entries = []
         for name, mode, header, old_body in entries:
-            if name == PRESEED_NAME:
+            if name == preseed_name:
                 old_body = body
                 found = True
             new_entries.append((name, mode, header, old_body))
         if not found:
-            new_entries.append(make_entry(PRESEED_NAME, body))
+            new_entries.append(make_entry(preseed_name, body))
         out = gzip.compress(emit(new_entries, tail), compresslevel=9, mtime=0)
         with open(initrd, "wb") as fh:
             fh.write(out)
