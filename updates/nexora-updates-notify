@@ -1,0 +1,31 @@
+#!/bin/sh
+# Tell the person, once a day, that there are updates waiting. Started with the session;
+# it reads the state the refresh timer wrote, so it costs nothing on login.
+set -u
+STATE=/var/lib/nexora/updates.state
+MARK="${XDG_CACHE_HOME:-$HOME/.cache}/nexora-updates-notified"
+[ -r "$STATE" ] || exit 0
+command -v notify-send >/dev/null 2>&1 || exit 0
+
+count=$(python3 - "$STATE" <<'PY'
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        print(int(json.load(handle).get("count", 0)))
+except Exception:
+    print(0)
+PY
+)
+[ "${count:-0}" -gt 0 ] || exit 0
+
+today=$(date +%F)
+[ "$(cat "$MARK" 2>/dev/null)" = "$today" ] && exit 0
+mkdir -p "${MARK%/*}" 2>/dev/null || true
+
+if [ "$count" -eq 1 ]; then
+    body="تحديث واحد متاح. افتح «تحديثات نكسورا» لتثبيته."
+else
+    body="$count تحديثًا متاحًا. افتح «تحديثات نكسورا» لتثبيتها."
+fi
+notify-send -i system-software-update -a "NEXORA OS" "تحديثات نكسورا" "$body" 2>/dev/null || true
+printf '%s\n' "$today" >"$MARK" 2>/dev/null || true

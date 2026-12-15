@@ -120,6 +120,20 @@ fi
 # --- permissions for the live user's skel -------------------------------
 chmod 0755 /usr/local/bin/nexora-welcome /usr/local/bin/nexora-security-check /usr/local/bin/nexora-security /usr/local/libexec/nexora-security-helper 2>/dev/null || true
 chmod 0755 /usr/local/bin/nexora-datalab /usr/local/bin/nexora-store /usr/local/libexec/nexora-store-helper 2>/dev/null || true
+chmod 0755 /usr/local/bin/nexora-updates /usr/local/libexec/nexora-updates-helper /usr/local/bin/nexora-updates-notify 2>/dev/null || true
+
+# --- the updater: state directory and a timer that is on from the first boot -----
+# The image ships without apt indexes (they are 247 MiB of the ISO), so the first
+# refresh has to happen on the machine. Enabling it here means it does, whether or not
+# anybody opens the updater window.
+mkdir -p /var/lib/nexora
+chmod 0755 /var/lib/nexora
+if [ -f /usr/lib/systemd/system/nexora-apt-refresh.timer ]; then
+    mkdir -p /etc/systemd/system/timers.target.wants
+    ln -sf /usr/lib/systemd/system/nexora-apt-refresh.timer \
+        /etc/systemd/system/timers.target.wants/nexora-apt-refresh.timer
+    echo "NEXORA: nexora-apt-refresh.timer enabled"
+fi
 if [ -d /etc/skel/Desktop ]; then
     chmod 0755 /etc/skel/Desktop
     find /etc/skel/Desktop -maxdepth 1 -name '*.desktop' -exec chmod 0755 {} + 2>/dev/null || true

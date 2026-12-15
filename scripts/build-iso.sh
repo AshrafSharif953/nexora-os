@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export NEXORA_VERSION="${NEXORA_VERSION:-0.6.0}"
-export NEXORA_CODENAME="${NEXORA_CODENAME:-shuruq}"
+export NEXORA_VERSION="${NEXORA_VERSION:-0.7.0}"
+export NEXORA_CODENAME="${NEXORA_CODENAME:-duha}"
 export NEXORA_INSTALLER="${NEXORA_INSTALLER:-live}"
 
 echo "== NEXORA build: version=$NEXORA_VERSION codename=$NEXORA_CODENAME installer=$NEXORA_INSTALLER"

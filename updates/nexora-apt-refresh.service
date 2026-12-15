@@ -1,0 +1,12 @@
+[Unit]
+Description=NEXORA: refresh the package lists and record what is pending
+Documentation=https://github.com/AshrafSharif953/nexora-os/blob/main/docs/STATUS.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/apt-get -q update
+ExecStart=/usr/bin/python3 /usr/local/bin/nexora-updates --write-state
+Nice=10
+IOSchedulingClass=idle

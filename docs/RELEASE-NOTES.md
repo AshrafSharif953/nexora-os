@@ -1,5 +1,44 @@
 # Release notes
 
+## 0.7.0 "Duha" (2026-12-15)
+
+Three things this round: make room, give the system an update path, and give the
+person a way out of mixed-language windows.
+
+### The image is smaller by a measured amount
+
+0.6.0 had 37.6 MiB of headroom under the 2 GiB release limit, which is not enough for
+the next feature. The 0.7.0 image drops four kinds of dead weight, and the build log
+prints how much each one freed:
+
+| what | why it can go |
+| --- | --- |
+| `/var/lib/apt/lists` and `/var/cache/apt` | package indexes and a cache apt rebuilds on the next update |
+| `/usr/share/locale` except `ar` and `en` | catalogs for languages this image cannot select: only `ar_EG` and `en_US` locales are generated |
+| `/usr/share/doc` and `/usr/share/man` | changelogs and man pages; the copyright files stay, because the licences require them |
+| firmware for server network cards | netronome, qlogic, mellanox and friends: a desktop will never have one |
+
+Everything a person can see stays: Firefox, the icon theme, the Arabic fonts and
+catalogs, and the WiFi, GPU, audio and CPU-microcode firmware.
+
+### تحديثات نكسورا — an update path
+
+A new window, and a systemd timer behind it. The timer refreshes the package lists
+three minutes after boot and then once a day, and records what is pending; a small
+session script says so once a day with a desktop notification. The window lists the
+pending packages with their current and available versions, refreshes on demand, and
+installs through one pkexec helper (`refresh`, `upgrade`, nothing else). The same
+window also asks the public GitHub release whether there is a newer NEXORA image and
+says so with a link, because on an ISO-based system that is the other half of "update".
+
+### Interface language, one switch
+
+The Arabic-first setting cannot fix partial translations: a program with half an
+Arabic catalog mixes Arabic and English inside the same window. The system manager now
+has an interface-language switch that writes one marked block into `~/.xsessionrc` for
+that account only, so the whole interface can be one language if that is what the
+person prefers. It takes effect at the next login, and it says so.
+
 ## 0.6.0 "Shuruq" (2026-12-15)
 
 The first round that adds capability instead of fixing what was already promised. The

@@ -22,6 +22,57 @@ import threading
 
 HELPER = "/usr/local/libexec/nexora-system-helper"
 
+LANGUAGE_BLOCK_BEGIN = "# BEGIN NEXORA language"
+LANGUAGE_BLOCK_END = "# END NEXORA language"
+
+
+def current_ui_language():
+    value = (os.environ.get("LANGUAGE") or os.environ.get("LC_MESSAGES")
+             or os.environ.get("LANG") or "")
+    return "en" if value.lower().startswith("en") else "ar"
+
+
+def write_user_language(code):
+    """Write the interface language for this user only, and return what was written.
+
+    ~/.xsessionrc is sourced by the X session before the desktop starts, so the next
+    login comes up in the chosen language. Only this account changes: the login screen
+    and other users keep theirs. No root is needed and no shell string is built.
+    """
+    lang = "ar_EG.UTF-8" if code == "ar" else "en_US.UTF-8"
+    language = "ar" if code == "ar" else "en"
+    home = os.path.expanduser("~")
+    block = "\n".join([LANGUAGE_BLOCK_BEGIN,
+                       "export LANG=%s" % lang,
+                       "export LANGUAGE=%s" % language,
+                       "export LC_MESSAGES=%s" % lang,
+                       LANGUAGE_BLOCK_END])
+    path = os.path.join(home, ".xsessionrc")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            lines = handle.read().split("\n")
+    except OSError:
+        lines = []
+    kept, skipping = [], False
+    for line in lines:
+        if line.strip() == LANGUAGE_BLOCK_BEGIN:
+            skipping = True
+            continue
+        if line.strip() == LANGUAGE_BLOCK_END:
+            skipping = False
+            continue
+        if not skipping:
+            kept.append(line)
+    while kept and not kept[-1].strip():
+        kept.pop()
+    kept.append(block)
+    try:
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(kept) + "\n")
+    except OSError as error:
+        return "error: %s" % error
+    return lang
+
 S = {
     "ar": {
         "title": "مدير نظام نكسورا",
@@ -38,6 +89,11 @@ S = {
         "memory": "الذاكرة",
         "uptime": "مدة التشغيل",
         "locale": "اللغة",
+        "language": "لغة الواجهة",
+        "lang_ar": "العربية",
+        "lang_en": "English",
+        "lang_saved": "حُفظت لغة الواجهة: %s",
+        "lang_note": "تُطبَّق بعد تسجيل الخروج والدخول من جديد. بعض البرامج ترجمتها العربية جزئية، فتخلط العربية والإنجليزية في النافذة نفسها؛ اختيار الإنجليزية يجعل الواجهة كلها بلغة واحدة.",
         "disk": "الأقراص",
         "search": "بحث في الحزم المثبّتة…",
         "packages_count": "%d حزمة مثبّتة",
@@ -75,6 +131,11 @@ S = {
         "memory": "Memory",
         "uptime": "Uptime",
         "locale": "Locale",
+        "language": "Interface language",
+        "lang_ar": "العربية",
+        "lang_en": "English",
+        "lang_saved": "Interface language saved: %s",
+        "lang_note": "Takes effect after logging out and back in. Some programs have partial Arabic translations and mix Arabic and English in the same window; choosing English makes the whole interface one language.",
         "disk": "Disks",
         "search": "Search installed packages…",
         "packages_count": "%d packages installed",
@@ -398,6 +459,38 @@ class SystemWindow:
             v.set_line_wrap(True)
             self.system_grid.attach(k, 0, index, 1, 1)
             self.system_grid.attach(v, 1, index, 1, 1)
+        self.attach_language_row(len(rows))
+
+    def attach_language_row(self, index):
+        """The interface language switch. It is the answer to the one thing the
+        Arabic-first setting cannot fix by itself: partial translations."""
+        key = self.Gtk.Label(xalign=0)
+        key.set_markup("<b>%s</b>" % self.s["language"])
+        combo = self.Gtk.ComboBoxText()
+        combo.append("ar", self.s["lang_ar"])
+        combo.append("en", self.s["lang_en"])
+        combo.set_active_id(current_ui_language())
+        combo.connect("changed", self.on_language_changed)
+        hint = self.Gtk.Label(xalign=0, label=self.s["lang_note"])
+        hint.set_line_wrap(True)
+        hint.set_max_width_chars(70)
+        hint.set_opacity(0.7)
+        self.system_grid.attach(key, 0, index, 1, 1)
+        self.system_grid.attach(combo, 1, index, 1, 1)
+        self.system_grid.attach(hint, 1, index + 1, 1, 1)
+
+    def on_language_changed(self, combo):
+        code = combo.get_active_id()
+        if not code:
+            return
+        written = write_user_language(code)
+        dialog = self.Gtk.MessageDialog(transient_for=self, flags=0,
+                                        message_type=self.Gtk.MessageType.INFO,
+                                        buttons=self.Gtk.ButtonsType.CLOSE,
+                                        text=self.s["lang_saved"] % written)
+        dialog.format_secondary_text(self.s["lang_note"])
+        dialog.run()
+        dialog.destroy()
         self.system_grid.show_all()
 
         self.packages = installed_packages()
@@ -543,9 +636,23 @@ def self_test():
     return 0
 
 
-def main():
+def main(screenshot=None):
     win = SystemWindow()
     win.win.show_all()
+
+    if screenshot:
+        def grab():
+            import cairo
+            window = win.win.get_window()
+            surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, win.win.get_allocated_width(),
+                                         win.win.get_allocated_height())
+            win.win.draw(cairo.Context(surface))
+            surface.write_to_png(screenshot)
+            print("wrote %s" % screenshot)
+            win.Gtk.main_quit()
+            return False
+        win.GLib.timeout_add(2500, grab)
+
     win.Gtk.main()
     return 0
 
@@ -553,4 +660,5 @@ def main():
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         sys.exit(self_test())
-    sys.exit(main())
+    shot = sys.argv[sys.argv.index("--screenshot") + 1] if "--screenshot" in sys.argv else None
+    sys.exit(main(shot))

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=NEXORA Updates
+Name[ar]=تحديثات نكسورا
+Comment=Package updates and newer NEXORA releases
+Comment[ar]=تحديثات الحزم وإصدارات نكسورا الأحدث
+Exec=/usr/local/bin/nexora-updates
+Icon=system-software-update
+Terminal=false
+Categories=System;PackageManager;Settings;
+Keywords=updates;upgrade;apt;تحديث;
+StartupNotify=true

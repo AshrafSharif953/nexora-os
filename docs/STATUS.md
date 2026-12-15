@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-# حالة المشروع — NEXORA OS 0.6.0 «شروق»
+# حالة المشروع — NEXORA OS 0.7.0 «ضحى»
 
 آخر تحديث: 2026-12-15. هذا الملف هو المصدر الوحيد للحقيقة.
 
@@ -18,6 +18,9 @@
 | مدير نظام نكسورا | جمع البيانات على جهاز البناء + سياسة الصلاحيات + رفض المساعد المُميّز للأوامر غير المسموحة: 25 فحصًا |
 | تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0 ومُتحقَّق منها في ISO منشور، والبناء يفشل الآن إن بقيت التسمية دبيان، والخطاف نفسه مُختبر: 12 فحصًا |
 | سجل الاختبارات كاملًا | `docs/TESTING.md`: 139 فحصًا، صفر فشل |
+| **تحديثات نكسورا** (جديد في 0.7.0) | نافذة تعرض الحزم القابلة للتحديث وإصداراتها الحالية والمتاحة، وتثبّتها عبر مساعد واحد تحت pkexec (`refresh`/`upgrade` فقط)، وتقارن إصدار النظام بأحدث إصدار منشور على GitHub وتعطي الرابط. وخلفها مؤقّت systemd يحدّث قوائم الحزم بعد الإقلاع بثلاث دقائق ثم يوميًا ويسجّل الحالة، وإشعار سطح مكتب مرة واحدة في اليوم عند وجود تحديثات. 30 فحصًا |
+| **مفتاح لغة الواجهة** (جديد في 0.7.0) | في مدير النظام: يكتب كتلة واحدة معلّمة في `~/.xsessionrc` لهذا الحساب فقط، فتصبح الواجهة كلها بلغة واحدة عند الدخول التالي. الحل الصادق لخلط اللغات: الترجمة العربية الجزئية في بعض البرامج خاصية في دبيان لا تُصلَح من طرفنا |
+| **صورة أصغر بمساحة مقاسة** (جديد في 0.7.0) | خطاف `0999-nexora-slim` يحذف ما لا يستخدمه أحد ويطبع ما وفّره: فهارس apt وكاشها، وترجمات لغات لا يمكن اختيارها (العربية والإنجليزية فقط مولّدتان)، والتوثيق وصفحات man، وبرامج ثابتة لكرت شبكات خادم |
 | **مختبر البيانات** (جديد في 0.6.0) | تطبيق GTK عربي أولًا: CSV/TSV بكل الفواصل وبترميز UTF-8 وCP1256، وJSON وSQLite وExcel، ونوع لكل عمود وإحصاؤه، وتجميع، واستعلام SQL للقراءة فقط، ورسم أعمدة/خط/دائري بخطوط عربية موصولة واتجاه من اليمين. الأرقام العربية الهندية (١٢٠) تُقرأ كأرقام، و«غير متوفر» قيمة ناقصة لا صفر. 46 فحصًا، ويعمل أيضًا من سطر الأوامر |
 | **متجر نكسورا** (جديد في 0.6.0) | 48 حزمة مجانية من مستودع دبيان و4 حزم جاهزة، بوصف عربي، وتثبيت عبر apt بمساعد واحد تحت pkexec لا يقبل إلا أسماء في الكتالوج ولا يمسّ حزم النظام. البناء يفشل لو كان اسم في الكتالوج غير موجود في الأرشيف. 29 فحصًا |
 | **تثبيت كامل من البداية للنهاية في QEMU** (جديد في 0.4.0) | التشغيل 18: تثبيت غير مراقب على قرص virtio، 176 صورة شاشة للخطوات، ثم إقلاع القرص نفسه والدخول عليه: `NEXORA OS 0.4.0 (fajr)`، `nexora@nexora:~$`، و`/etc/os-release` من النظام المثبّت يقول نكسورا 0.4.0 |
@@ -48,7 +51,7 @@
 | 5 | شاشة الإقلاع (plymouth) لم تُرَ على شاشة حقيقية؛ اختبار الإقلاع يرى نهاية الإقلاع لا شاشة الإقلاع نفسها | متوسطة | مسجّل |
 | 6 | تخطيط اللوحة وملفات xfconf | متوسطة | **أُصلح في 0.5.0**: اللوحة وأيقونات سطح المكتب ظهرت في جلسة حقيقية. أما الخلفية فبقت خلفية XFCE الافتراضية، وهو العيب 14 |
 | 8 | LibreOffice غير موجود (حد 2 جيجابايت) | متوسطة | **حُلّ عمليًا في 0.6.0**: المتجر يثبّت حزمة المكتب بضغطة واحدة من مستودع دبيان، والصورة تبقى تحت السقف |
-| 9 | `LANGUAGE=ar` يجعل التطبيقات غير المترجمة ترجع للإنجليزية، فتُخلط اللغات في بعض النوافذ | منخفضة | مسجّل (لا يزال) |
+| 9 | `LANGUAGE=ar` يجعل التطبيقات غير المترجمة ترجع للإنجليزية، فتُخلط اللغات في بعض النوافذ | منخفضة | **مُخفَّف في 0.7.0**: مفتاح لغة الواجهة في مدير النظام يجعل الواجهة كلها لغة واحدة عند الحاجة. السبب نفسه (ترجمة عربية جزئية) في دبيان |
 | 10 | الهامش تحت سقف 2 جيجابايت ضيّق (‏41.8 ميجابايت في 0.2.0)؛ أي إضافة كبيرة تحتاج حذف غيرها | قيد | مسجّل، والبناء يفشل عند تجاوز السقف |
 | 11 | واجهات GTK لا يختبرها أي اختبار آلي؛ صورة الإقلاع تُثبت أنها تُرسم، لا أنها تعمل | بنيوية | مسجّل |
 | 12 | اختبار الإقلاع يعمل داخل QEMU على الـrunner، وقد يعمل بمحاكاة كاملة بلا `/dev/kvm`؛ عندها يكون أبطأ بكثير وقد يصل للحد الزمني | متوسطة | مُقاس: التشغيل 8 طبع `accelerator: tcg (no /dev/kvm ...)`، والحد 20 دقيقة. النتيجة تُسجَّل ولا تمنع النشر |
@@ -96,7 +99,7 @@
 
 ---
 
-# Project status — NEXORA OS 0.6.0 "Shuruq"
+# Project status — NEXORA OS 0.7.0 "Duha"
 
 Last updated: 2026-12-15. This file is the single source of truth.
 
@@ -114,6 +117,9 @@ Last updated: 2026-12-15. This file is the single source of truth.
 | NEXORA System Manager | Data collection on the build host, the privilege policy, and 25 checks that the privileged helper refuses everything it must refuse |
 | Boot menu labelled "NEXORA OS" | Fixed in 0.2.0 and verified in a published ISO; the build fails if the menu is still Debian's; the hook has 12 checks |
 | A full test log | `docs/TESTING.md`: 139 checks, 0 failures |
+| **NEXORA Updates** (new in 0.7.0) | A window that lists the upgradable packages with their current and available versions, installs them through one pkexec helper (`refresh`/`upgrade` only), and compares the installed NEXORA version with the newest published release, with a link. Behind it a systemd timer refreshes the lists three minutes after boot and once a day and records the state, and a session script says so once a day with a desktop notification. 30 checks |
+| **Interface-language switch** (new in 0.7.0) | In the system manager: writes one marked block into `~/.xsessionrc` for that account only, so the whole interface can be one language at the next login. It is the honest answer to mixed-language windows: partial Arabic catalogs are a Debian-side property we cannot fix from here |
+| **A measurably smaller image** (new in 0.7.0) | The `0999-nexora-slim` hook removes what nobody uses and prints what it freed: apt indexes and caches, catalogs for languages the image cannot select (only Arabic and English locales are generated), documentation and man pages, and firmware for server network cards |
 | **Data Lab** (new in 0.6.0) | An Arabic-first GTK workbench: CSV/TSV in any delimiter and in UTF-8 or CP1256, JSON, SQLite and Excel; every column typed and described; grouping and aggregation; one read-only SQL statement; bar, line and pie charts with shaped Arabic labels, drawn right to left. Arabic-Indic digits are numbers and "غير متوفر" is missing rather than zero. 46 checks, and it also runs headless |
 | **NEXORA Store** (new in 0.6.0) | 48 free Debian packages and 4 bundles with Arabic descriptions, installed through apt by one pkexec helper that accepts only catalog names and never touches system packages. The build fails if a catalog name is not in the archive. 29 checks |
 | **A full install end to end in QEMU** (new in 0.4.0) | Run 18: an unattended install onto a virtio disk, 176 screenshots of the steps, then the disk itself booted and logged into: `NEXORA OS 0.4.0 (fajr)`, `nexora@nexora:~$`, and `/etc/os-release` on the installed system says NEXORA 0.4.0 |
@@ -144,7 +150,7 @@ updates · NEXORA `.deb` packages.
 | 5 | The plymouth splash has never been seen | medium | **Fixed in 0.5.0**: plymouth skipped the splash because a serial console was on the command line; `plymouth.ignore-serial-consoles` fixed it, and `live-frame-03` shows the NEXORA mark on screen |
 | 6 | The panel layout and xfconf files | medium | **Fixed in 0.5.0**: the panel and desktop icons rendered in a real session. The wallpaper still did not apply, which is defect 14 |
 | 8 | LibreOffice is absent (2 GiB release limit) | medium | **Addressed in 0.6.0**: the store installs the office pack in one click from the Debian archive, and the image stays under the cap |
-| 9 | `LANGUAGE=ar` makes untranslated applications fall back to English, so some stock dialogs mix languages | low | Recorded |
+| 9 | `LANGUAGE=ar` makes untranslated applications fall back to English, so some stock dialogs mix languages | low | **Mitigated in 0.7.0**: the interface-language switch in the system manager makes the whole interface one language when that is wanted. The cause itself (partial Arabic catalogs) is Debian's |
 | 10 | Headroom under the 2 GiB cap is thin (41.8 MB at 0.2.0): any large addition needs something removed | constraint | Recorded; the build fails when the cap is crossed |
 | 11 | No automated test exercises a GTK interface; the boot screenshot shows it renders, not that it works | structural | Recorded |
 | 12 | The boot test runs inside QEMU on the runner and may run fully emulated without `/dev/kvm`, where it is far slower and could hit its timeout | medium | Measured: run 8 printed `accelerator: tcg (no /dev/kvm ...)`, and the budget is 20 minutes. The result is recorded, not gating |

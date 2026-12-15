@@ -1,0 +1,60 @@
+#!/bin/bash
+# NEXORA Updates privileged helper.
+#
+# The only part of the updater that runs as root. It is started through pkexec by
+# nexora-updates, or directly by nexora-apt-refresh.service. It accepts two commands
+# and no arguments beyond them, and it never evaluates a shell string.
+#
+#   nexora-updates-helper refresh
+#   nexora-updates-helper upgrade
+#   nexora-updates-helper --check <command>
+set -euo pipefail
+
+usage() {
+    echo "usage: nexora-updates-helper refresh | upgrade | --check <command>" >&2
+    exit 2
+}
+
+check_only=0
+if [ "${1:-}" = "--check" ]; then
+    check_only=1
+    shift
+fi
+
+case "${1:-}" in
+    refresh|upgrade) [ "$#" -eq 1 ] || { echo "nexora-updates-helper: refused extra arguments" >&2; usage; } ;;
+    *) echo "nexora-updates-helper: refused unknown command '${1:-}'" >&2; usage ;;
+esac
+
+if [ "$check_only" -eq 1 ]; then
+    echo "ok: arguments accepted"
+    exit 0
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "nexora-updates-helper: must run as root (through pkexec)" >&2
+    exit 3
+fi
+
+command -v apt-get >/dev/null 2>&1 || { echo "nexora-updates-helper: apt-get is missing" >&2; exit 4; }
+
+export LC_ALL=C
+export DEBIAN_FRONTEND=noninteractive
+export APT_LISTCHANGES_FRONTEND=none
+
+apt-get -q update
+
+if [ "$1" = "upgrade" ]; then
+    # Keep the configuration that is on disk: an unattended upgrade must never stop to
+    # ask a question nobody is there to answer, and it must not overwrite the NEXORA
+    # files with a package maintainer's version.
+    apt-get -q -y -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef upgrade
+fi
+
+# Record what is pending now, so the window and the login notification do not have to
+# ask apt again.
+if [ -x /usr/local/bin/nexora-updates ]; then
+    /usr/local/bin/nexora-updates --write-state || true
+fi
+
+echo "nexora-updates-helper: done"

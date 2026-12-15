@@ -8,7 +8,7 @@ tests). Nothing in this file is a plan; results are what the commands printed.
 bash tests/run-all.sh
 ```
 
-Last run: **219 checks, 0 failures, exit 0.**
+Last run: **249 checks, 0 failures, exit 0.**
 
 | test | what it proves | result |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ Last run: **219 checks, 0 failures, exit 0.**
 | `tests/test-installer-branding.py` | the installer initrd is rewritten in place and stays a valid archive, the banner really is NEXORA's, and the preseed reaches both menu trees | OK, 21 checks |
 | `tests/test-security-centre.py` | every security check answers from the real system or says why it cannot, and the privileged helper refuses everything outside its one command | OK, 45 checks |
 | `tests/test-datalab.py` | Arabic-Indic digits and the Arabic decimal separator parse as numbers, CP1256 files decode, delimiters are sniffed, column kinds and statistics are right, missing cells are counted and not treated as zero, grouping matches, SQL agrees with Python and refuses every write, and all three chart formats are written | OK, 46 checks |
+| `tests/test-updates.py` | `apt list --upgradable` is parsed correctly, versions compare numerically, the state file is written and read back, the updater's root helper accepts only `refresh` and `upgrade` and refuses everything else, and the interface-language switch rewrites one marked block in `~/.xsessionrc` instead of growing it | OK, 30 checks |
 | `tests/test-store.py` | the catalog validates (Arabic names and descriptions, real categories, bundles that only install catalog entries), and the root helper refuses unknown packages, shell syntax, option injection, more than 12 packages, unknown actions, removing the desktop, and running as a normal user | OK, 29 checks |
 
 ## What each test actually does

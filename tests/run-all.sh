@@ -22,6 +22,8 @@ echo "== python3 tests/test-datalab.py"
 python3 tests/test-datalab.py || rc=1
 echo "== python3 tests/test-store.py"
 python3 tests/test-store.py || rc=1
+echo "== python3 tests/test-updates.py"
+python3 tests/test-updates.py || rc=1
 
 if [ "$rc" -eq 0 ]; then
     echo "== all local tests passed"

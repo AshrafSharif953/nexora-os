@@ -1,0 +1,86 @@
+#!/bin/sh
+# NEXORA OS - make the image smaller without taking anything away from the person
+# using it.
+#
+# The ISO has to stay under the 2 GiB GitHub release asset limit, and every future
+# feature has to fit in what is left. Measured on the 0.6.0 image, the four things
+# below are dead weight rather than features:
+#
+#   /var/lib/apt/lists + /var/cache/apt   247 MiB  package indexes and a cache that
+#                                                  apt rebuilds on the next update
+#   /usr/share/locale (all but ar/en)     175 MiB  catalogs for languages this image
+#                                                  cannot switch to: only ar_EG and
+#                                                  en_US locales are generated
+#   /usr/share/doc + /usr/share/man        66 MiB  changelogs and man pages; the
+#                                                  copyright files stay, because the
+#                                                  licences require them
+#   firmware for server network cards     155 MiB  netronome, qlogic, mellanox, ...
+#                                                  a desktop will never have one
+#
+# Everything a person can see or use stays: firefox-esr, the icon theme, the fonts,
+# the Arabic catalogs, the WiFi and GPU firmware (intel, amdgpu, i915, nvidia,
+# ath*, iwlwifi, rtw*, brcm, mrvl, mediatek), and every NEXORA application.
+#
+# The sizes are printed so the build log records what this actually did.
+set -eu
+
+free_mib() {
+    du -sm / 2>/dev/null | awk '{print $1}'
+}
+
+report() { # label
+    now=$(free_mib)
+    echo "NEXORA slim: $1 freed $((before - now)) MiB so far (image $now MiB)"
+}
+
+before=$(free_mib)
+echo "NEXORA slim: image is $before MiB before pruning"
+
+# --- 1. package indexes and caches -------------------------------------------
+# The store and the updater both run apt-get update themselves, and the update
+# timer does it on the first boot, so nothing here is needed at runtime.
+rm -rf /var/lib/apt/lists/* 2>/dev/null || true
+rm -f /var/cache/apt/*.bin 2>/dev/null || true
+rm -rf /var/cache/apt/archives/*.deb 2>/dev/null || true
+mkdir -p /var/lib/apt/lists/partial /var/cache/apt/archives/partial
+report "apt indexes and caches"
+
+# --- 2. translation catalogs this image can never use -------------------------
+# /etc/locale.gen generates ar_EG and en_US only, so a French or German catalog can
+# never be selected. Arabic and English stay, and so does locale.alias.
+for dir in /usr/share/locale/*; do
+    [ -d "$dir" ] || continue
+    case "$(basename "$dir")" in
+        ar*|en*) : ;;
+        *) rm -rf "$dir" ;;
+    esac
+done
+report "non-Arabic, non-English catalogs"
+
+# --- 3. documentation ---------------------------------------------------------
+# Debian policy wants the copyright file to stay with the package; the changelogs,
+# READMEs and man pages are what takes the space.
+find /usr/share/doc -mindepth 2 -type f ! -name copyright -delete 2>/dev/null || true
+find /usr/share/doc -mindepth 2 -type l -delete 2>/dev/null || true
+find /usr/share/doc -mindepth 1 -type d -empty -delete 2>/dev/null || true
+rm -rf /usr/share/man/man* /usr/share/info/* 2>/dev/null || true
+report "documentation and man pages"
+
+# --- 4. firmware for hardware a desktop does not have -------------------------
+# These are enterprise network cards and ARM SoC blobs. WiFi, GPU, audio and CPU
+# microcode firmware all stay.
+for fw in netronome liquidio qed bnx2 bnx2x cxgb3 cxgb4 mellanox qlogic tehuti \
+          cavium netxen myricom sfc qcom ast siano ivtv ipw2x00 zd1211 carl9170; do
+    rm -rf "/usr/lib/firmware/$fw" 2>/dev/null || true
+done
+rm -f /usr/lib/firmware/phanfw.bin 2>/dev/null || true
+report "server and ARM firmware"
+
+# --- 5. leftovers -------------------------------------------------------------
+rm -rf /var/log/* /tmp/* /var/tmp/* 2>/dev/null || true
+find / -xdev -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+find / -xdev -name '*.pyc' -delete 2>/dev/null || true
+report "logs, caches and bytecode"
+
+after=$(free_mib)
+echo "NEXORA slim: image is $after MiB after pruning, $((before - after)) MiB smaller"

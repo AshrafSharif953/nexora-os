@@ -1,0 +1,11 @@
+[Unit]
+Description=NEXORA: refresh the package lists at boot and once a day
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1d
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

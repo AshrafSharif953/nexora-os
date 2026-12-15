@@ -13,8 +13,8 @@ set -euo pipefail
 BUILD="${1:-build}"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 INC="$SRC/$BUILD/config/includes.chroot"
-VER="${NEXORA_VERSION:-0.6.0}"
-CODENAME="${NEXORA_CODENAME:-shuruq}"
+VER="${NEXORA_VERSION:-0.7.0}"
+CODENAME="${NEXORA_CODENAME:-duha}"
 INSTALLER="${NEXORA_INSTALLER:-live}"
 
 [ -d "$SRC/$BUILD/config" ] || { echo "stage-branding: $BUILD/config not found (run build-iso.sh)"; exit 1; }
@@ -105,6 +105,25 @@ install -m 0755 "$SRC/app-store/nexora-store.py" "$INC/usr/local/bin/nexora-stor
 install -m 0755 "$SRC/app-store/nexora-store-helper" "$INC/usr/local/libexec/nexora-store-helper"
 install -m 0644 "$SRC/app-store/nexora-store.desktop" "$INC/usr/share/applications/nexora-store.desktop"
 install -m 0644 "$SRC/app-store/catalog.json" "$INC/usr/share/nexora/store/catalog.json"
+
+# ---- updates (0.7.0) ----
+mkdir -p "$INC/usr/lib/systemd/system"
+install -m 0755 "$SRC/updates/nexora-updates.py" "$INC/usr/local/bin/nexora-updates"
+install -m 0755 "$SRC/updates/nexora-updates-helper" "$INC/usr/local/libexec/nexora-updates-helper"
+install -m 0755 "$SRC/updates/nexora-updates-notify" "$INC/usr/local/bin/nexora-updates-notify"
+install -m 0644 "$SRC/updates/nexora-updates.desktop" "$INC/usr/share/applications/nexora-updates.desktop"
+install -m 0644 "$SRC/updates/nexora-apt-refresh.service" "$INC/usr/lib/systemd/system/nexora-apt-refresh.service"
+install -m 0644 "$SRC/updates/nexora-apt-refresh.timer" "$INC/usr/lib/systemd/system/nexora-apt-refresh.timer"
+cat > "$INC/etc/xdg/autostart/nexora-updates-notify.desktop" <<'NOTIFY'
+[Desktop Entry]
+Type=Application
+Name=NEXORA update notice
+Comment=Say once a day that updates are waiting
+Exec=/usr/local/bin/nexora-updates-notify
+Terminal=false
+NoDisplay=true
+OnlyShowIn=XFCE;
+NOTIFY
 
 install -m 0755 "$SRC/desktop/nexora-set-wallpaper" "$INC/usr/local/bin/nexora-set-wallpaper"
 install -m 0644 "$SRC/desktop/nexora-set-wallpaper.desktop" "$INC/etc/xdg/autostart/nexora-set-wallpaper.desktop"
