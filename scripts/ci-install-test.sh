@@ -141,7 +141,7 @@ rm -f "$SOCK" "$LOG"
 qemu-system-x86_64 \
     -m 3072 -smp 2 $ACCEL \
     -cdrom "$ISO" -boot d \
-    -drive "file=$DISK,format=qcow2,if=virtio,cache=unsafe" \
+    -drive "file=$DISK,format=qcow2,if=virtio,cache=writeback" \
     -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
     -display none -vga std \
     -serial "file:$LOG" \
@@ -191,8 +191,17 @@ done
 
 shoot "$SOCK" "$OUT/install-final.png" 2>/dev/null || true
 save_tail "$LOG" "$OUT/serial-install-tail.txt"
+# Give the guest time to shut down cleanly before pulling the plug: killing QEMU the
+# instant the marker appears can lose the last writes to the disk image, and then the
+# installed system does not boot and the test blames the image instead of itself.
+if [ "$install_ok" -eq 1 ]; then
+    echo "waiting for the installer to power the machine down"
+    sleep 120
+fi
 kill "$PID" 2>/dev/null
 wait "$PID" 2>/dev/null
+qemu-img check "$DISK" > "$OUT/disk-check.txt" 2>&1 || true
+tail -2 "$OUT/disk-check.txt"
 
 if grep -qi "NEXORA-AUTO-INSTALL-STARTED" "$LOG" 2>/dev/null; then
     echo "preseed: the unattended profile was read (marker in the serial log)"
@@ -213,7 +222,7 @@ LOG="$OUT/serial-installed.log"
 rm -f "$SOCK" "$SERIAL" "$LOG"
 qemu-system-x86_64 \
     -m 3072 -smp 2 $ACCEL \
-    -drive "file=$DISK,format=qcow2,if=virtio,cache=unsafe" \
+    -drive "file=$DISK,format=qcow2,if=virtio,cache=writeback" \
     -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
     -display none -vga std \
     -serial "unix:$SERIAL,server,nowait" \

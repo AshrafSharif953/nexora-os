@@ -60,7 +60,12 @@
 | 5 (0.2.0) | نجح: 2,105,671,680 بايت، sha256 `8d792e59…`، وقائمة الإقلاع صارت «NEXORA OS (live)» في isolinux و«NEXORA OS live» في GRUB. بقيت مُدخلات المثبّت تقول «Start installer» فأُصلحت |
 | 6 (0.2.0) | **نجح**: 2,105,671,680 بايت، sha256 `d3ef750d60fd879bd8042f6993f4c81e03619352683bb7a66256eedad1576357`. تحقّقت من الـISO المنشور بنفسي: «NEXORA OS (live)» في isolinux و«NEXORA OS live» في GRUB و«Install NEXORA OS» في قائمة التثبيت |
 | 7 (0.3.0) | قيد التشغيل: 49348333037، مع وظيفة إقلاع جديدة بين البناء والنشر |
-| 13 (0.4.0) | قيد التشغيل: مركز الأمان، وترتيب `console=` في المثبّت، ومؤشّر الـpreseed |
+| 13 (0.4.0) | بُني ونُشر. اختبار الإقلاع: `NEXORA-PRESEED-LOADED` ظهر (الـpreseed يُقرأ فعلًا)، ثم `Framebuffer not available` — المثبّت نصّي، وقائمة لغاته فيها «C» و«English» فقط، وهذا سبب استحالة العربي في النصّي |
+| 14 (0.4.0) | أُضيف `modprobe bochs` وانتظار `/dev/fb0`: اللوج يقول `NEXORA-FRAMEBUFFER-OK`، والمثبّت **ما زال نصّيًا**. أول تشغيل لاختبار التثبيت: التثبيت غير المراقب اشتغل، والقرص المثبَّت أقلع إلى شاشة دخول نكسورا، لكن الوظيفة قالت FAIL لأنها كانت تنتظر نصًا إنجليزيًا |
+| 15 (0.4.0) | `debian-installer/framebuffer boolean true` — ما زال نصّيًا. السبب الحقيقي: `reopen-console` في d-i مع وجود preseed يشغّل مثبّتًا واحدًا على الكونسول المفضّل، والكونسول التسلسلي كان يكسب |
+| 16 (0.4.0) | **نجح**: مدخلات التثبيت بقت `console=tty0` وحدها → المثبّت رسومي وبالعربي (صورة في التقرير). اختبار التثبيت: التثبيت اكتمل والنظام المثبّت أقلع إلى شاشة دخول نكسورا الرسومية، والوظيفة سجّلت FAIL لأن علامة الانتهاء كانت تُنتظر على الـserial |
+| 17 (0.4.0) | التثبيت اكتمل بعد 960 ثانية، والقرص أقلع ووصل إلى `login:` — لكن الدخول الآلي فشل: الاختبار كان ينتظر كلمة «assword» والموجّه عربي («كلمة السر»). ومن نفس اللوج ظهر عيب آخر: شاشة الدخول كانت تكتب «NEXORA OS 0.1 (nawah)» على نسخة 0.4.0 |
+| 18 (0.4.0) | قيد التشغيل: `/etc/issue` يُولَّد من الإصدار، والدخول الآلي عبر سوكيت الـserial بدون افتراض لغة الموجّه |
 ## اختبار الإقلاع
 
 قرار 0.3.0: **اختبار الإقلاع لا يمنع النشر.** النشر يعتمد على البناء وعلى `verify-iso.sh`
@@ -145,7 +150,12 @@ updates · NEXORA `.deb` packages.
 | 10 (0.3.0) | Cancelled by the next push (the workflow cancels superseded runs). It existed only to add `GH_REPO` |
 | 11 (0.3.0) | Failed at the build's own guard: the hook put the preseed inside the initrd and pointed the entries at `preseed/file=/preseed.cfg`, but `build-iso.sh` still grepped for the old `/cdrom/...` path, so the build refused a correct image. Fixed, and a test now asserts the guard and the hook agree on the path |
 | 12 (0.3.0) | **Published**: 2,103,607,296 bytes, sha256 `6a02d57e04207243dcaf2eb9d5700bb3e0344224cc606a3c6386a9d2611c3e61`. Build success, publish success, boot test **PASS** (`accelerator: tcg (no /dev/kvm …)`, `reached: 'Linux version' after 15s`, `reached: 'Freeing unused kernel' after 5s`). I downloaded the published ISO myself and checked: the sha256 matches SHA256SUMS, the graphical installer initrd carries the NEXORA banner (7082 bytes, both entries) and `preseed.cfg` (1214 bytes, byte-identical to the repo file), the install entries read `preseed/file=/preseed.cfg`, and the boot menu title reads "NEXORA OS 0.3.0". Two defects found in the same run: the graphical installer fell back to the text frontend (`Framebuffer not available; disabling graphical frontend` in its serial log), and its first screen was still "Select a language" in English, so the Arabic preseed is in the image but not proven to take effect |
-| 13 (0.4.0) | In progress: the Security Centre, the installer's `console=` order, and the preseed marker |
+| 13 (0.4.0) | Built and published. Boot test: `NEXORA-PRESEED-LOADED` appeared (the preseed really is read), then `Framebuffer not available` - text installer, and its language list holds only "C" and "English", which is why Arabic is impossible there |
+| 14 (0.4.0) | Added `modprobe bochs` and a wait for `/dev/fb0`: the log says `NEXORA-FRAMEBUFFER-OK` and the installer was **still text**. First install-test run: the unattended install ran and the installed disk booted to the NEXORA login screen, but the job said FAIL because it was waiting for an English string |
+| 15 (0.4.0) | `debian-installer/framebuffer boolean true` - still text. The real cause: d-i's `reopen-console` with a preseed runs one installer on the preferred console, and the serial console was winning |
+| 16 (0.4.0) | **Succeeded**: the install entries carry `console=tty0` alone, so the installer is graphical and in Arabic (screenshot in the report). Install test: the install completed and the installed system booted to the graphical NEXORA login screen; the job recorded FAIL because it waited for a completion marker on the serial line |
+| 17 (0.4.0) | The install completed after 960 s and the disk reached `login:` - but the automated login failed because the test waited for the word "assword" and the prompt is Arabic ("كلمة السر"). The same log showed another defect: the login banner read "NEXORA OS 0.1 (nawah)" on a 0.4.0 system |
+| 18 (0.4.0) | In progress: `/etc/issue` is generated from the version, and the automated login goes over the serial socket without assuming the prompt's language |
 ## The boot test
 
 Decision for 0.3.0: **the boot test does not gate the release.** Publishing depends on the
