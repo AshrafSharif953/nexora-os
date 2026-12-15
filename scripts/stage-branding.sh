@@ -28,7 +28,8 @@ mkdir -p \
     "$INC/usr/share/backgrounds/nexora" \
     "$INC/usr/share/pixmaps/nexora" \
     "$INC/usr/share/plymouth/themes/nexora" \
-    "$INC/usr/share/nexora"
+    "$INC/usr/share/nexora" \
+    "$INC/etc/xdg/autostart"
 
 # ---- os-release (version is substituted here so the hook needs no environment) ----
 cat > "$INC/etc/os-release" <<OSR
@@ -95,6 +96,8 @@ install -m 0755 "$SRC/system-manager/nexora-system/nexora-system-helper" "$INC/u
 install -m 0755 "$SRC/cybersecurity/nexora-security/nexora-security.py" "$INC/usr/local/bin/nexora-security"
 install -m 0644 "$SRC/cybersecurity/nexora-security/nexora-security.desktop" "$INC/usr/share/applications/nexora-security.desktop"
 install -m 0755 "$SRC/cybersecurity/nexora-security/nexora-security-helper" "$INC/usr/local/libexec/nexora-security-helper"
+install -m 0755 "$SRC/desktop/nexora-set-wallpaper" "$INC/usr/local/bin/nexora-set-wallpaper"
+install -m 0644 "$SRC/desktop/nexora-set-wallpaper.desktop" "$INC/etc/xdg/autostart/nexora-set-wallpaper.desktop"
 install -m 0644 "$SRC/cybersecurity/nexora-security-check/nexora-security-check.desktop" "$INC/usr/share/applications/nexora-security-check.desktop"
 
 # ---- installer ----

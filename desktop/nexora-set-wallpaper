@@ -1,0 +1,30 @@
+#!/bin/sh
+# Put the NEXORA wallpaper on every XFCE desktop and monitor of the session that is
+# starting.
+#
+# The xfconf profile in /etc/skel carries the wallpaper too, but the property path xfdesktop
+# uses depends on the monitor names it discovers, so a file that is right for one machine
+# leaves the stock wallpaper on another. This asks xfdesktop what it actually has and sets
+# that, which is why the installed desktop stops showing the default mouse picture.
+#
+# It never blocks a login: every failure is silent, and a missing wallpaper leaves the
+# session exactly as it was.
+set -u
+
+IMG=/usr/share/backgrounds/nexora/nexora-wallpaper.png
+[ -r "$IMG" ] || exit 0
+command -v xfconf-query >/dev/null 2>&1 || exit 0
+
+props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image$|image-path$' || true)
+if [ -z "$props" ]; then
+    props=/backdrop/screen0/monitor0/workspace0/last-image
+fi
+
+for prop in $props; do
+    xfconf-query -c xfce4-desktop -p "$prop" -s "$IMG" 2>/dev/null || true
+done
+
+# 5 = zoomed, so the picture fills any aspect ratio without distortion of the edges
+for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'image-style$' || true); do
+    xfconf-query -c xfce4-desktop -p "$prop" -s 5 2>/dev/null || true
+done

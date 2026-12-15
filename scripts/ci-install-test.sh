@@ -292,6 +292,10 @@ if not wait_for("nexora@", 180):
     sys.exit(1)
 print("logged in to the installed system as nexora")
 s.sendall(b"uname -r; head -2 /etc/os-release; df -h / | tail -1\n")
+time.sleep(3)
+# open a window on the running desktop, so the screenshot shows the NEXORA window frames
+s.sendall(b"DISPLAY=:0 XAUTHORITY=/home/nexora/.Xauthority xfce4-terminal --geometry=90x22 &\n")
+time.sleep(20)
 time.sleep(5)
 text = pump(5)
 open(os.path.join(outdir, "installed-session.txt"), "w").write(text)

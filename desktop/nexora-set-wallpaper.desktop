@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=NEXORA wallpaper
+Comment=Apply the NEXORA wallpaper to every desktop and monitor
+Exec=/usr/local/bin/nexora-set-wallpaper
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=XFCE;
