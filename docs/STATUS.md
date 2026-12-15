@@ -18,6 +18,7 @@
 | مدير نظام نكسورا | جمع البيانات على جهاز البناء + سياسة الصلاحيات + رفض المساعد المُميّز للأوامر غير المسموحة: 25 فحصًا |
 | تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0 ومُتحقَّق منها في ISO منشور، والبناء يفشل الآن إن بقيت التسمية دبيان، والخطاف نفسه مُختبر: 12 فحصًا |
 | سجل الاختبارات كاملًا | `docs/TESTING.md`: 139 فحصًا، صفر فشل |
+| **تثبيت كامل من البداية للنهاية في QEMU** (جديد في 0.4.0) | التشغيل 18: تثبيت غير مراقب على قرص virtio، 176 صورة شاشة للخطوات، ثم إقلاع القرص نفسه والدخول عليه: `NEXORA OS 0.4.0 (fajr)`، `nexora@nexora:~$`، و`/etc/os-release` من النظام المثبّت يقول نكسورا 0.4.0 |
 
 ## جزئي
 
@@ -65,7 +66,7 @@
 | 15 (0.4.0) | `debian-installer/framebuffer boolean true` — ما زال نصّيًا. السبب الحقيقي: `reopen-console` في d-i مع وجود preseed يشغّل مثبّتًا واحدًا على الكونسول المفضّل، والكونسول التسلسلي كان يكسب |
 | 16 (0.4.0) | **نجح**: مدخلات التثبيت بقت `console=tty0` وحدها → المثبّت رسومي وبالعربي (صورة في التقرير). اختبار التثبيت: التثبيت اكتمل والنظام المثبّت أقلع إلى شاشة دخول نكسورا الرسومية، والوظيفة سجّلت FAIL لأن علامة الانتهاء كانت تُنتظر على الـserial |
 | 17 (0.4.0) | التثبيت اكتمل بعد 960 ثانية، والقرص أقلع ووصل إلى `login:` — لكن الدخول الآلي فشل: الاختبار كان ينتظر كلمة «assword» والموجّه عربي («كلمة السر»). ومن نفس اللوج ظهر عيب آخر: شاشة الدخول كانت تكتب «NEXORA OS 0.1 (nawah)» على نسخة 0.4.0 |
-| 18 (0.4.0) | قيد التشغيل: `/etc/issue` يُولَّد من الإصدار، والدخول الآلي عبر سوكيت الـserial بدون افتراض لغة الموجّه |
+| 18 (0.4.0) | **نجح بالكامل** (التشغيل 49508125818، 9fb17ad): المثبّت رسومي وبالعربي، والتثبيت غير المراقب اكتمل بعد 1020 ثانية، والقرص سليم (`qemu-img check`: No errors)، والنظام المثبّت أقلع إلى شاشة دخول نكسورا، ووظيفة التثبيت سجّلت PASS في التقييمات الثلاثة. جلسة الـserial من النظام المثبّت: `NEXORA OS 0.4.0 (fajr)` على شاشة الدخول، `nexora login: nexora`، موجّه كلمة السر بالعربي «كلمة السر»، ثم `nexora@nexora:~$`، و`uname -r` أعطى `6.12.121+deb13-amd64`، و`/etc/os-release` يقول `PRETTY_NAME="NEXORA OS 0.4.0 (fajr)"`، والقرص `/dev/vda1 12G 3.5G مستخدم` |
 ## اختبار الإقلاع
 
 قرار 0.3.0: **اختبار الإقلاع لا يمنع النشر.** النشر يعتمد على البناء وعلى `verify-iso.sh`
@@ -103,6 +104,7 @@ Last updated: 2026-12-14. This file is the single source of truth.
 | NEXORA System Manager | Data collection on the build host, the privilege policy, and 25 checks that the privileged helper refuses everything it must refuse |
 | Boot menu labelled "NEXORA OS" | Fixed in 0.2.0 and verified in a published ISO; the build fails if the menu is still Debian's; the hook has 12 checks |
 | A full test log | `docs/TESTING.md`: 139 checks, 0 failures |
+| **A full install end to end in QEMU** (new in 0.4.0) | Run 18: an unattended install onto a virtio disk, 176 screenshots of the steps, then the disk itself booted and logged into: `NEXORA OS 0.4.0 (fajr)`, `nexora@nexora:~$`, and `/etc/os-release` on the installed system says NEXORA 0.4.0 |
 
 ## Partial
 
@@ -155,7 +157,7 @@ updates · NEXORA `.deb` packages.
 | 15 (0.4.0) | `debian-installer/framebuffer boolean true` - still text. The real cause: d-i's `reopen-console` with a preseed runs one installer on the preferred console, and the serial console was winning |
 | 16 (0.4.0) | **Succeeded**: the install entries carry `console=tty0` alone, so the installer is graphical and in Arabic (screenshot in the report). Install test: the install completed and the installed system booted to the graphical NEXORA login screen; the job recorded FAIL because it waited for a completion marker on the serial line |
 | 17 (0.4.0) | The install completed after 960 s and the disk reached `login:` - but the automated login failed because the test waited for the word "assword" and the prompt is Arabic ("كلمة السر"). The same log showed another defect: the login banner read "NEXORA OS 0.1 (nawah)" on a 0.4.0 system |
-| 18 (0.4.0) | In progress: `/etc/issue` is generated from the version, and the automated login goes over the serial socket without assuming the prompt's language |
+| 18 (0.4.0) | **Fully succeeded** (run 49508125818, 9fb17ad): graphical Arabic installer, unattended install completed after 1020 s, `qemu-img check` reports no errors, the installed system booted to the NEXORA login screen, and the install job recorded PASS on all three verdicts. The serial session from the installed system: the login banner reads `NEXORA OS 0.4.0 (fajr)`, `nexora login: nexora`, the password prompt is Arabic ("كلمة السر"), then `nexora@nexora:~$`, `uname -r` gives `6.12.121+deb13-amd64`, `/etc/os-release` says `PRETTY_NAME="NEXORA OS 0.4.0 (fajr)"`, and the disk is `/dev/vda1 12G with 3.5G used` |
 ## The boot test
 
 Decision for 0.3.0: **the boot test does not gate the release.** Publishing depends on the
