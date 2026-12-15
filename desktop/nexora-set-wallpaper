@@ -2,29 +2,42 @@
 # Put the NEXORA wallpaper on every XFCE desktop and monitor of the session that is
 # starting.
 #
-# The xfconf profile in /etc/skel carries the wallpaper too, but the property path xfdesktop
-# uses depends on the monitor names it discovers, so a file that is right for one machine
-# leaves the stock wallpaper on another. This asks xfdesktop what it actually has and sets
-# that, which is why the installed desktop stops showing the default mouse picture.
+# The xfconf profile in /etc/skel points at the right file under a monitor0 path, but
+# xfdesktop names its properties after the monitors it actually finds
+# (monitorVirtual-1, monitorHDMI-1, ...). On a machine whose names are different the
+# setting lands nowhere and the stock mouse wallpaper shows through, which is what the
+# first desktop screenshot in CI showed.
 #
-# It never blocks a login: every failure is silent, and a missing wallpaper leaves the
-# session exactly as it was.
+# So: ask xfdesktop which properties exist, wait for them if the session has not created
+# them yet, and set every one. Failures are silent; a missing wallpaper leaves the session
+# exactly as it was.
 set -u
 
 IMG=/usr/share/backgrounds/nexora/nexora-wallpaper.png
 [ -r "$IMG" ] || exit 0
 command -v xfconf-query >/dev/null 2>&1 || exit 0
 
-props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image$|image-path$' || true)
+props=""
+i=0
+while [ "$i" -lt 30 ]; do
+    props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image$|image-path$' || true)
+    [ -n "$props" ] && break
+    i=$((i + 1))
+    sleep 1
+done
+
 if [ -z "$props" ]; then
-    props=/backdrop/screen0/monitor0/workspace0/last-image
+    # nothing to attach to yet: create the usual paths so a later login finds them
+    props="/backdrop/screen0/monitor0/workspace0/last-image
+/backdrop/screen0/monitorVirtual-1/workspace0/last-image"
 fi
 
 for prop in $props; do
     xfconf-query -c xfce4-desktop -p "$prop" -s "$IMG" 2>/dev/null || true
 done
 
-# 5 = zoomed, so the picture fills any aspect ratio without distortion of the edges
-for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'image-style$' || true); do
+# 5 = zoomed: fills the screen at any aspect ratio
+styles=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'image-style$' || true)
+for prop in $styles; do
     xfconf-query -c xfce4-desktop -p "$prop" -s 5 2>/dev/null || true
 done

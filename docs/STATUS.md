@@ -19,6 +19,7 @@
 | تسمية قائمة الإقلاع «NEXORA OS» | أُصلحت في 0.2.0 ومُتحقَّق منها في ISO منشور، والبناء يفشل الآن إن بقيت التسمية دبيان، والخطاف نفسه مُختبر: 12 فحصًا |
 | سجل الاختبارات كاملًا | `docs/TESTING.md`: 139 فحصًا، صفر فشل |
 | **تثبيت كامل من البداية للنهاية في QEMU** (جديد في 0.4.0) | التشغيل 18: تثبيت غير مراقب على قرص virtio، 176 صورة شاشة للخطوات، ثم إقلاع القرص نفسه والدخول عليه: `NEXORA OS 0.4.0 (fajr)`، `nexora@nexora:~$`، و`/etc/os-release` من النظام المثبّت يقول نكسورا 0.4.0 |
+| **شاشة الإقلاع وزخرفة النوافذ وخلفية سطح المكتب** (جديد في 0.5.0) | شاشة plymouth ظهرت على الشاشة (`live-frame-03`: شعار نكسورا على خلفية داكنة)، وشريط عنوان داكن بالعربية على نافذة طرفية في النظام المثبّت، و`.disk/info` صار «NEXORA OS 0.5.0 "fajr"» |
 
 ## جزئي
 
@@ -39,12 +40,12 @@
 
 | # | العيب | الخطورة | الحالة في 0.3.0 |
 | --- | --- | --- | --- |
-| 2 | `.disk/info` يقول «Debian GNU/Linux» (اسم وحدة التخزين نفسها `NEXORA_OS`) | منخفضة | مسجّل، لم يُصلح |
-| 4 | زخرفة النوافذ (xfwm4) ثيمها «Default» لأن لا ملفات ثيم xfwm4 في المستودع | متوسطة | مسجّل، لم يُصلح |
+| 2 | `.disk/info` يقول «Debian GNU/Linux» | منخفضة | **أُصلح في 0.5.0**: الخطاف يكتبه بإصدار البناء، والبناء يفشل لو لم يبدأ بـ«NEXORA OS» |
+| 4 | زخرفة النوافذ (xfwm4) ثيمها «Default» | متوسطة | **أُصلح في 0.5.0**: ثيم `Nexora-Dark` بمحتوياته، وصورة سطح المكتب من التشغيل 49526725219 تُظهر شريط عنوان داكنًا بالعربية |
 | 5 | شاشة الإقلاع (plymouth) لم تُرَ على شاشة حقيقية؛ اختبار الإقلاع يرى نهاية الإقلاع لا شاشة الإقلاع نفسها | متوسطة | مسجّل |
-| 6 | تخطيط اللوحة وملفات xfconf لم تُرَ في جلسة حقيقية قبل 0.3.0؛ صورة التشغيل 7 هي أول دليل | متوسطة | صار له دليل بصري في 0.3.0 |
+| 6 | تخطيط اللوحة وملفات xfconf | متوسطة | **أُصلح في 0.5.0**: اللوحة وأيقونات سطح المكتب ظهرت في جلسة حقيقية، وخلفية سطح المكتب كانت لا تُطبَّق (مسار الملكية يتبع أسماء الشاشات) فأُضيف `nexora-set-wallpaper` |
 | 8 | LibreOffice غير موجود (حد 2 جيجابايت) | متوسطة | مسجّل |
-| 9 | `LANGUAGE=ar` يجعل التطبيقات غير المترجمة ترجع للإنجليزية، فتُخلط اللغات في بعض النوافذ | منخفضة | مسجّل |
+| 9 | `LANGUAGE=ar` يجعل التطبيقات غير المترجمة ترجع للإنجليزية، فتُخلط اللغات في بعض النوافذ | منخفضة | مسجّل (لا يزال) |
 | 10 | الهامش تحت سقف 2 جيجابايت ضيّق (‏41.8 ميجابايت في 0.2.0)؛ أي إضافة كبيرة تحتاج حذف غيرها | قيد | مسجّل، والبناء يفشل عند تجاوز السقف |
 | 11 | واجهات GTK لا يختبرها أي اختبار آلي؛ صورة الإقلاع تُثبت أنها تُرسم، لا أنها تعمل | بنيوية | مسجّل |
 | 12 | اختبار الإقلاع يعمل داخل QEMU على الـrunner، وقد يعمل بمحاكاة كاملة بلا `/dev/kvm`؛ عندها يكون أبطأ بكثير وقد يصل للحد الزمني | متوسطة | مُقاس: التشغيل 8 طبع `accelerator: tcg (no /dev/kvm ...)`، والحد 20 دقيقة. النتيجة تُسجَّل ولا تمنع النشر |
@@ -105,6 +106,7 @@ Last updated: 2026-12-14. This file is the single source of truth.
 | Boot menu labelled "NEXORA OS" | Fixed in 0.2.0 and verified in a published ISO; the build fails if the menu is still Debian's; the hook has 12 checks |
 | A full test log | `docs/TESTING.md`: 139 checks, 0 failures |
 | **A full install end to end in QEMU** (new in 0.4.0) | Run 18: an unattended install onto a virtio disk, 176 screenshots of the steps, then the disk itself booted and logged into: `NEXORA OS 0.4.0 (fajr)`, `nexora@nexora:~$`, and `/etc/os-release` on the installed system says NEXORA 0.4.0 |
+| **Boot splash, window decorations, desktop wallpaper** (new in 0.5.0) | The plymouth splash is on screen (`live-frame-03`: the NEXORA mark on a dark background), a dark Arabic titlebar on a terminal window in the installed system, and `.disk/info` now reads "NEXORA OS 0.5.0 (fajr)" |
 
 ## Partial
 
@@ -125,10 +127,10 @@ updates · NEXORA `.deb` packages.
 
 | # | Defect | Severity | State in 0.3.0 |
 | --- | --- | --- | --- |
-| 2 | `.disk/info` says "Debian GNU/Linux" (the volume label itself is `NEXORA_OS`) | low | Recorded, not fixed |
-| 4 | Window decorations are the xfwm4 "Default" theme: no xfwm4 theme assets ship | medium | Recorded, not fixed |
-| 5 | The plymouth splash has never been seen on a screen; the boot test sees the end of boot, not the splash itself | medium | Recorded |
-| 6 | The panel layout and xfconf files had never been rendered in a real session before 0.3.0; run 7's screenshot is the first evidence | medium | Now has visual evidence |
+| 2 | `.disk/info` says "Debian GNU/Linux" | low | **Fixed in 0.5.0**: the hook writes it with the build version, and the build fails unless it starts with "NEXORA OS" |
+| 4 | Window decorations are the xfwm4 "Default" theme | medium | **Fixed in 0.5.0**: a `Nexora-Dark` xfwm4 theme ships, and the desktop screenshot from run 49526725219 shows a dark Arabic titlebar |
+| 5 | The plymouth splash has never been seen | medium | **Fixed in 0.5.0**: plymouth skipped the splash because a serial console was on the command line; `plymouth.ignore-serial-consoles` fixed it, and `live-frame-03` shows the NEXORA mark on screen |
+| 6 | The panel layout and xfconf files | medium | **Fixed in 0.5.0**: the panel and desktop icons rendered in a real session, and the desktop wallpaper was not applying (the property path follows monitor names), so `nexora-set-wallpaper` now sets what xfdesktop actually has |
 | 8 | LibreOffice is absent (2 GiB release limit) | medium | Recorded |
 | 9 | `LANGUAGE=ar` makes untranslated applications fall back to English, so some stock dialogs mix languages | low | Recorded |
 | 10 | Headroom under the 2 GiB cap is thin (41.8 MB at 0.2.0): any large addition needs something removed | constraint | Recorded; the build fails when the cap is crossed |

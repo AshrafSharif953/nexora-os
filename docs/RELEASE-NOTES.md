@@ -1,5 +1,58 @@
 # Release notes
 
+## 0.5.0 "Fajr" — developer preview (2026-12-15)
+
+This round closes the defects that had been on the status page since 0.1.0, each one
+verified by looking at the screen rather than at the files.
+
+### The boot splash is on screen
+
+plymouth has been in the image since 0.1.0 and had never been seen: it skips its graphical
+splash whenever a serial console is on the command line, and the live entry has had
+`console=ttyS0` since the boot test was added. The live command line now carries
+`plymouth.ignore-serial-consoles`, and the boot test screenshots every five seconds for the
+first minute, so the artifact holds the splash itself: the NEXORA mark on a dark background.
+
+### Windows have NEXORA frames
+
+xfwm4 was running the stock "Default" theme because the image shipped no theme assets. It
+now ships a flat dark xfwm4 theme (`themes/nexora-theme/xfwm4/`, with `generate-assets.py`
+so the palette is reproducible), the XFCE profile points at it, and the install test opens a
+terminal on the installed desktop so the titlebar is in the evidence: dark, Arabic menu
+order, centered title.
+
+### The desktop keeps its wallpaper
+
+The installed desktop came up with the stock XFCE mouse wallpaper. The xfconf profile points
+at the right file, but xfdesktop names its properties after the monitors it finds, so the
+setting landed nowhere. `nexora-set-wallpaper` runs at login, asks xfdesktop which properties
+exist, and sets those.
+
+### The medium says what it is
+
+`.disk/info` said "Debian GNU/Linux" on every NEXORA image. It now carries the build's own
+version and codename, and the build refuses to produce an ISO whose `.disk/info` does not
+start with "NEXORA OS".
+
+### Also in this release
+
+Desktop launchers for the Security Centre and the System Manager, in Arabic, next to the
+Welcome icon.
+
+### Tests
+
+`bash tests/run-all.sh`: **142 checks, 0 failures**, plus the new assertions for the xfwm4
+theme, the wallpaper helper and `.disk/info`. The install test in CI installs the ISO
+unattended in QEMU and boots what it installed: install completed, installed system boots,
+login on the installed system — all three PASS.
+
+### Still not true
+
+The boot and install tests run in QEMU on a CI runner, not on the user's hardware. The
+firewall action in the Security Centre has not run in a real polkit session. `LANGUAGE=ar`
+still makes untranslated applications fall back to English, so some stock dialogs mix
+languages.
+
 ## 0.4.0 "Fajr" — developer preview (2026-12-15)
 
 ### The Security Centre is a real application now
