@@ -281,6 +281,11 @@ if grep -q "NEXORA-PRESEED-LOADED" "$LOG" 2>/dev/null; then
 else
     echo "preseed: NO MARKER in the serial log, the installer did not read /preseed.cfg"
 fi
+if grep -q "NEXORA-FRAMEBUFFER-OK" "$LOG" 2>/dev/null; then
+    echo "framebuffer: /dev/fb0 exists (marker in the serial log)"
+elif grep -q "NEXORA-FRAMEBUFFER-MISSING" "$LOG" 2>/dev/null; then
+    echo "framebuffer: MISSING, /dev/fb0 never appeared"
+fi
 if grep -qi "Framebuffer not available" "$LOG" 2>/dev/null; then
     echo "frontend: text (d-i reported no framebuffer)"
 else

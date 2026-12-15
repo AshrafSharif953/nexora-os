@@ -106,6 +106,19 @@ label nexora-auto
 AUTOENTRY
         echo "NEXORA: unattended install entry added (label nexora-auto)"
     fi
+    for grubcfg in "$ROOT/boot/grub/install.cfg" "$ROOT/boot/grub/install_start.cfg"; do
+        [ -f "$grubcfg" ] || continue
+        if ! grep -q 'unattended' "$grubcfg"; then
+            cat >> "$grubcfg" <<'AUTOGRUB'
+
+menuentry "Install NEXORA OS (unattended)" {
+	linux	/install/gtk/vmlinuz vga=788 auto=true priority=critical console=ttyS0,115200 console=tty0 --- preseed/file=/preseed-auto.cfg quiet
+	initrd	/install/gtk/initrd.gz
+}
+AUTOGRUB
+            echo "NEXORA: unattended install entry added to $grubcfg"
+        fi
+    done
 else
     echo "NEXORA installer branding: unattended preseed missing at $AUTO_PRESEED" >&2
     exit 1
