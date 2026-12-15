@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Security Centre
+Name[ar]=مركز الأمان
+Comment=Firewall, updates, encryption, ports and accounts
+Comment[ar]=الجدار الناري والتحديثات والتشفير والمنافذ والحسابات
+Exec=/usr/local/bin/nexora-security
+Icon=security-high
+Terminal=false
+Categories=System;Security;
+StartupNotify=true

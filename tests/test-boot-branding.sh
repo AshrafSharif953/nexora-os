@@ -100,6 +100,17 @@ mkdir -p "$WORK/four"
 rc=$?
 check "missing tree is an error" "$([ "$rc" -ne 0 ] && echo 1 || echo 0)"
 
+# 5. the medium names NEXORA OS, not Debian, in .disk/info
+mkdir -p "$WORK/disk/binary/.disk"
+echo 'Debian GNU/Linux 13.0 "trixie" - Official amd64 LIVE/INSTALL Binary' > "$WORK/disk/binary/.disk/info"
+mkdir -p "$WORK/disk/binary/isolinux"
+echo 'menu title Boot menu' > "$WORK/disk/binary/isolinux/menu.cfg"
+( cd "$WORK/disk/binary" && NEXORA_VERSION=9.9.9 NEXORA_CODENAME=test "$HOOK" ) > "$WORK/disk.log" 2>&1
+rc=$?
+check ".disk/info run exits 0" "$([ "$rc" -eq 0 ] && echo 1 || echo 0)"
+grep -q '^NEXORA OS 9.9.9 "test"' "$WORK/disk/binary/.disk/info" && ok=1 || ok=0
+check ".disk/info names NEXORA OS with the build version" "$ok"
+
 # 5. the menu title carries the version the image was built as, not a hard-coded one
 #    (it said "NEXORA OS 0.2" on a 0.3.0 ISO until this was fixed)
 make_tree "$WORK/five/binary"

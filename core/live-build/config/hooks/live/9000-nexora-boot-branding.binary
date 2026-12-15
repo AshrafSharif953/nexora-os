@@ -61,4 +61,16 @@ if [ "$changed" -eq 0 ]; then
     echo "NEXORA boot branding: nothing matched, the menu is still Debian-branded" >&2
     exit 1
 fi
+
+# --- .disk/info -----------------------------------------------------------
+# Disk tools show this file as the name of the medium. It said "Debian GNU/Linux" on every
+# NEXORA image until now, which is the sort of thing a person sees before they boot.
+if [ -d "$ROOT/.disk" ] || [ -d .disk ]; then
+    DISK_DIR="$ROOT/.disk"
+    [ -d "$DISK_DIR" ] || DISK_DIR=.disk
+    printf 'NEXORA OS %s "%s" - amd64 LIVE/INSTALL Binary %s\n' \
+        "${NEXORA_VERSION:-0.5.0}" "${NEXORA_CODENAME:-fajr}" "$(date -u +%Y%m%d-%H:%M)" \
+        > "$DISK_DIR/info"
+    echo "NEXORA: .disk/info now names NEXORA OS"
+fi
 echo "NEXORA: branded $changed boot configuration file(s)"

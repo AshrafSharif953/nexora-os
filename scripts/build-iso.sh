@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export NEXORA_VERSION="${NEXORA_VERSION:-0.4.0}"
+export NEXORA_VERSION="${NEXORA_VERSION:-0.5.0}"
 export NEXORA_CODENAME="${NEXORA_CODENAME:-fajr}"
 export NEXORA_INSTALLER="${NEXORA_INSTALLER:-live}"
 
@@ -66,6 +66,12 @@ if [ "$NEXORA_INSTALLER" = "live" ]; then
         exit 1
     fi
     echo "installer: NEXORA banner inside the graphical installer initrd ($listed bytes)"
+
+    if ! grep -q "^NEXORA OS" build/binary/.disk/info 2>/dev/null; then
+        echo "BUILD FAILED: .disk/info does not name NEXORA OS"
+        exit 1
+    fi
+    echo "media: .disk/info says $(head -1 build/binary/.disk/info)"
 
     if ! grep -q "preseed/file=/preseed.cfg" build/binary/isolinux/install.cfg; then
         echo "BUILD FAILED: the installer entries do not reference the NEXORA preseed"

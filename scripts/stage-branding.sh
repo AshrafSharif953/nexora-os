@@ -13,7 +13,7 @@ set -euo pipefail
 BUILD="${1:-build}"
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 INC="$SRC/$BUILD/config/includes.chroot"
-VER="${NEXORA_VERSION:-0.4.0}"
+VER="${NEXORA_VERSION:-0.5.0}"
 CODENAME="${NEXORA_CODENAME:-fajr}"
 INSTALLER="${NEXORA_INSTALLER:-live}"
 

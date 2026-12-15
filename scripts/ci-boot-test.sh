@@ -227,6 +227,12 @@ PID=$(run_qemu live "$LOG" "$SOCK")
 if wait_for_screen "$SOCK" 600; then
     shoot "$SOCK" "$OUT/boot-menu.png" || true
     monitor "$SOCK" "sendkey ret"
+    # Catch the boot splash: plymouth paints for a few seconds and then hands over, so the
+    # only way to have evidence of it is to look while it is there.
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        sleep 5
+        shoot "$SOCK" "$OUT/live-frame-$(printf '%02d' "$i").png" 2>/dev/null || true
+    done
     if wait_for "$LOG" "$KERNEL_WAIT" "Linux version"; then
         if wait_for "$LOG" "$USER_WAIT" \
                 "Freeing unused kernel" "systemd[1]" "Reached target" "Run /sbin/init" \

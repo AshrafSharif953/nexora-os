@@ -68,6 +68,15 @@ for path, needle in [
     if needle not in open(path, encoding="utf-8").read():
         errors.append("%s: does not reference %s" % (path, needle))
 
+# window decorations: xfwm4 must use the NEXORA theme, and the theme must ship its assets
+xfwm_xml = "core/live-build/config/includes.chroot/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml"
+if 'name="theme" type="string" value="Nexora-Dark"' not in open(xfwm_xml, encoding="utf-8").read():
+    errors.append("%s: xfwm4 still uses the stock Default theme" % xfwm_xml)
+for asset in ("themerc", "title-1-active.png", "top-left-active.png"):
+    path = os.path.join("themes/nexora-theme/xfwm4", asset)
+    if not os.path.exists(path):
+        errors.append("%s: missing from the xfwm4 theme" % path)
+
 if errors:
     for e in errors:
         print("FAIL:", e)

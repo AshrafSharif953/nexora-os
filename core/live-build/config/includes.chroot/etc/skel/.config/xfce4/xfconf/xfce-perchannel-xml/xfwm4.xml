@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfwm4" version="1.0">
   <property name="general" type="empty">
-    <property name="theme" type="string" value="Default"/>
+    <property name="theme" type="string" value="Nexora-Dark"/>
     <property name="title_font" type="string" value="Noto Sans Arabic Bold 10"/>
     <property name="title_alignment" type="string" value="center"/>
     <property name="button_layout" type="string" value="O|HMC"/>
